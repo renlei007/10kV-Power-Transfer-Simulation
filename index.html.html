@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>10 kV 电源投切仿真 · 制作人renlei01</title>
+<style>
+:root{--ink:#152b33;--muted:#60737d;--stroke:#dbe3e7;--faint:#f4f7f8;--accent:#007b72;--live:#ce202d;--dead:#008040;--warn:#b35609;--shut:#d7434b;--open:#07835b;--header:#132d34;--mono:Consolas,'SFMono-Regular',monospace}
+*{box-sizing:border-box;letter-spacing:0;scrollbar-width:thin;scrollbar-color:#c3d0d5 transparent}body{margin:0;color:var(--ink);font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;background:white}h1,h2,h3,p{margin:0}h1{font-size:19px;white-space:nowrap}h2{font-size:16px}h3{font-size:14px}small,.small{font-size:12px;color:var(--muted)}button,select,input{font:inherit;color:inherit;min-width:0}button,select{cursor:pointer}button,input,select{border:1px solid #ccd8dc;border-radius:5px;background:#fff;min-height:34px;padding:5px 10px;transition:background .12s,border-color .12s}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-weight:500;line-height:1.35}button:hover:not(:disabled),select:hover{background:#edf6f6;border-color:#94bcbc}button:active:not(:disabled){transform:translateY(1px)}:focus-visible{outline:2px solid #00a48c;outline-offset:2px}button:disabled,select:disabled{opacity:.47;cursor:not-allowed}button.main{background:var(--accent);border-color:var(--accent);color:white}button.main:hover:not(:disabled){background:#016b62}button.trip{background:#fff8f8;color:#b73640;border-color:#e8c1c5}button.trip:hover:not(:disabled){background:#ffedef;border-color:#e59ca2}button.ok{background:#ecf9f5;color:#016e57;border-color:#acd9cc}button.flat{background:transparent;border-color:transparent;padding-inline:6px}button.tool{width:32px;height:32px;min-height:32px;padding:0;flex-shrink:0}button.mini{min-height:28px;padding:4px 8px;font-size:12px}button.alert{background:#fff6e8;border-color:#e9c591;color:#945109}.icon{width:17px;height:17px;flex-shrink:0;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.row{display:flex;align-items:center;gap:9px;min-width:0}.spread{justify-content:space-between}.flex{flex:1}.push{margin-left:auto}.mono,time{font-family:var(--mono);font-variant-numeric:tabular-nums}.dim{color:var(--muted)}.good{color:var(--accent)}.warn{color:var(--warn)}.bad{color:#bb3842}.strong{font-weight:600}.sep{width:1px;height:18px;background:var(--stroke)}.point{display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;vertical-align:1px;margin-right:6px}.ell{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.shell{display:grid;height:100dvh;min-height:620px;grid-template-rows:62px minmax(0,1fr) 25px;grid-template-columns:minmax(0,1fr) clamp(340px,26%,406px);grid-template-areas:'head head' 'work controls' 'foot foot'}
+header{grid-area:head;display:flex;align-items:center;padding:0 22px;gap:13px;background:var(--header);color:white}.brand{border-radius:7px;width:33px;height:33px;display:grid;place-items:center;background:#47d9b8;color:#12383b}.brand .icon{width:23px;height:23px;stroke-width:2.2}.site{color:#c1d5d9;font-size:13px;border-left:1px solid #496069;padding-left:14px}.clock{color:#8fedd4;font:bold 21px/1 var(--mono);min-width:82px}.timebar{gap:7px;margin-left:auto}.timebar .sep{background:#52676c;margin:0 5px}.timebar button,.timebar select{background:#243f46;border:1px solid #466169;color:#f4fafb;height:33px;min-height:33px;font-size:13px}.timebar button:hover:not(:disabled),.timebar select:hover{background:#32545b;border-color:#6f949d}.timebar button#play{background:#53d8b8;border-color:transparent;color:#0b3738;width:81px;font-weight:650}.timebar #play:hover{background:#7de9ce}.timebar .clockTitle{font-size:12px;color:#b9cdd0;margin-right:4px}.timebar select{width:73px;padding-inline:7px}.timebar .tool{width:33px}.timebar button#next{width:91px}
+main{grid-area:work;min-height:0;display:grid;grid-template-rows:49px minmax(0,1fr) 45px clamp(153px,23vh,320px);min-width:0}.viewhead{padding:0 20px;gap:13px;border-bottom:1px solid var(--stroke)}.viewhead h2{white-space:nowrap}.mode{font-size:13px;font-weight:500}.legend{gap:13px;font-size:12px;white-space:nowrap;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:10px;height:10px;border-radius:2px;display:inline-block}.swatch.line{width:18px;height:3px}.sheet{position:relative;overflow:auto;min-width:0;min-height:0;display:grid;background-color:#f8fafb;background-image:radial-gradient(#d9e3e7 0.75px,transparent 0.88px);background-size:17px 17px}.sheet>svg{display:block;width:100%;height:100%;min-width:770px;min-height:303px;user-select:none;align-self:center}.sheet text{font-family:'Segoe UI','Microsoft YaHei',sans-serif;fill:var(--ink);font-size:14px;font-weight:500}.sheet .sub{font-size:13px;fill:#536974}.sheet .wire{stroke-width:2.4;stroke-linecap:round;fill:none}.sheet .busbar{stroke-width:6}.sheet .live{fill:var(--live)}.sheet .isalert{fill:#b85b08}.sheet .selected{fill:#e2f4f1;stroke:#189989;stroke-dasharray:4 3}.sheet .hit{cursor:pointer;outline:none}.hit .area{fill:transparent;stroke:transparent}.hit:hover .area,.hit:focus-visible .area{fill:#20958810;stroke:#399d94;stroke-width:1.4}.sheet .sym{font-size:14px;font-weight:bold;fill:white}.sheet .num{font:bold 15px var(--mono)}.sheet .bgtext{paint-order:stroke;stroke:#f8fafb;stroke-width:6;stroke-linejoin:round}.sheet .cap{font-size:17px;font-weight:650}.sheet .label{font-size:15px;font-weight:650}.hot{animation:mark 1.7s ease-out both;pointer-events:none}@keyframes mark{from{stroke:#d59131;stroke-width:4;opacity:1}to{stroke:#d59131;stroke-width:1;opacity:0}}.sheet .flow{stroke-dasharray:5 27;stroke:#a8ebfa;stroke-width:2;animation:power 2.1s linear infinite;fill:none}@keyframes power{to{stroke-dashoffset:-32}}
+.status{border-block:1px solid var(--stroke);display:flex;align-items:center;justify-content:space-between;background:#fff;font-size:12px;padding:0 17px;gap:9px;white-space:nowrap;overflow-x:auto}.status>span{display:inline-flex;gap:8px;align-items:center;color:var(--muted)}.status b{color:var(--ink);font-weight:600}.status .good{color:#007968}.status .warn{color:var(--warn)}.status .icon{color:#69838a}.status .lv{font-size:12px;gap:4px}.lv i{font-style:normal;font-weight:600}.status>span:last-child{padding-right:3px}
+.records{min-height:0;display:grid;grid-template-rows:42px minmax(0,1fr)}.overview{padding:0 15px 0 19px;border-bottom:1px solid var(--stroke);gap:10px}.tabs{gap:20px;display:flex;align-items:stretch;height:100%}.tabs button{border:0;background:transparent;border-radius:0;color:var(--muted);padding:0 1px;position:relative;font-size:13px;font-weight:600}.tabs button:hover:not(:disabled){background:transparent;color:var(--accent)}.tabs button[aria-selected=true]{color:#006f66}.tabs button[aria-selected=true]::after{content:'';position:absolute;bottom:-1px;height:3px;left:0;right:0;background:#008b7b}.tabs .count{font:12px var(--mono);min-width:16px;color:#536975;background:#edf2f4;border-radius:4px;padding:2px 4px}.pending{color:#17665f;font-size:13px;flex:1;display:flex;align-items:center;gap:6px;justify-content:flex-end;overflow:hidden}.pending time{font-weight:bold;font-size:14px;min-width:50px;text-align:right}.pending .icon{width:15px}.log{overflow:auto;min-height:0;overflow-anchor:none}.item{display:grid;grid-template-columns:85px 60px minmax(0,1fr) auto;gap:10px;padding:6px 21px;align-items:center;min-height:34px;font-size:13px;border-bottom:1px solid #edf1f3}.item time{color:#576f7a}.item>.word{font-weight:600;color:#48616b}.item>.word.info{color:#007468}.item>.word.off{color:#a94e12}.item>.word.err{color:#b9343f}.item:first-child{background:#f5faf9}.blank{padding:26px 20px;color:var(--muted);font-size:13px;text-align:center}.item .tool{width:26px;height:23px;min-height:23px}
+aside{grid-area:controls;min-height:0;border-left:1px solid #ced9dd;display:grid;grid-template-rows:50px 42px minmax(0,1fr) auto;min-width:0}.ctrlheading{padding:0 18px}.ctrlheading .small{color:#627882}.ctrlheading h2 .icon{color:var(--accent);margin-right:7px}aside .tabs{border-bottom:1px solid var(--stroke);gap:0;justify-content:space-between;padding-inline:18px}aside .tabs button{font-size:14px;padding-inline:4px}.pane{overflow:auto;min-height:0;overflow-anchor:none}.chunk{padding:16px 18px;border-bottom:1px solid #e3eaed}.chunk:last-child{border:0}.chunk h3{margin-bottom:11px;display:flex;align-items:center;justify-content:space-between;gap:7px}.chunk .caption{color:var(--muted);font-size:12px;font-weight:400}.pair,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pair button,.trio button,.chunk button{font-size:13px}.chunk button .icon{width:15px}.pair+.pair,.pair+.trio,.trio+.pair,.gap{margin-top:10px}.source{border-radius:6px;border:1px solid var(--stroke);padding:11px 10px 10px;min-width:0}.source .point{margin-right:5px}.source h3{margin:0 0 3px;justify-content:flex-start;gap:1px}.source .small{font:12.5px var(--mono);margin-left:auto}.source>button{width:100%;margin-top:10px;padding:6px 3px}.source .value{font-size:13px;color:var(--muted)}.source.dead{background:#fffaf6;border-color:#ecd8c3}.source.dead .value{color:var(--warn)}.segment{display:flex;align-items:center;border:1px solid #d5dfe2;background:#f2f5f6;padding:2px;gap:1px;border-radius:5px}.segment button{color:var(--muted);min-height:28px;padding:4px 7px;flex:1;background:transparent;border:0;border-radius:3px;font-size:13px}.segment button.active{background:white;color:#006e63;font-weight:600;box-shadow:0 1px 3px #29444423}.switchrow{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:36px;font-size:13px}.switchrow+.switchrow{border-top:1px solid #f0f3f4}.toggle{min-height:19px;width:33px;padding:0;border-radius:15px;background:#a6b5ba;border:0;justify-content:start;flex-shrink:0}.toggle:before{content:'';width:13px;height:13px;margin:3px;background:white;border-radius:50%;box-shadow:0 1px 3px #1f394333;transition:.14s}.toggle:hover:not(:disabled){background:#7d969c}.toggle[aria-checked=true]{background:var(--accent)}.toggle[aria-checked=true]:before{transform:translateX(14px)}.toggle.risk[aria-checked=true]{background:#ce6630}.chunk select{width:100%;font-size:14px}.chunk .kv{min-height:32px}.chunk .kv small{font-size:13px}.kv b{font-size:13px}.wide{width:100%}.signal{display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;align-items:center;gap:5px;margin:7px 0;font-size:12px}.signal button{padding-inline:3px;font-size:12px;min-height:30px}.signal .mono{font-size:13px}.sigtitle{margin-top:10px}details{font-size:13px;margin-top:12px}summary{cursor:pointer;color:#31646a;font-size:13px;font-weight:500;user-select:none}summary:hover{color:var(--accent)}details[open] summary{margin-bottom:8px}.hint{font-size:12px;color:var(--muted);line-height:1.65}.hint.warn{color:#9e5414}.statebar{background:#f2f8f6;padding:10px 12px;border-left:3px solid #40a58c;line-height:1.55;font-size:13px;overflow-wrap:anywhere}.statebar.issue{background:#fff6e9;border-color:#e29231;color:#944d05}.statebar .mini{margin-top:6px}.ctrlfoot{padding:10px 18px 13px;border-top:1px solid var(--stroke);background:#fafcfc}.ctrlfoot button{font-size:13px;min-height:32px}.ctrlfoot input{font-family:var(--mono);width:65px;height:31px;min-height:31px;font-size:14px;padding:4px 7px}.ctrlfoot .row{gap:7px}.ctrlfoot .row+.row{margin-top:8px}.ctrlfoot .small{white-space:nowrap}.ctrlfoot.on{background:#fff6e9}.ctrlfoot>.hint{margin-top:7px}.footer{grid-area:foot;border-top:1px solid var(--stroke);background:#f3f6f7;font-size:11.5px;color:#58717c;padding:0 19px;white-space:nowrap;gap:12px;overflow:hidden}.footer a,a{color:#007a71;text-decoration:none}.footer a:hover,a:hover{text-decoration:underline}dialog{border:none;border-radius:8px;padding:0;box-shadow:0 20px 60px #102e3638;color:var(--ink);width:min(485px,95vw);max-height:90dvh}dialog::backdrop{background:#0d222b66}.modalbar,.modalend{padding:12px 19px;border-bottom:1px solid var(--stroke)}.modalend{border-top:1px solid var(--stroke);border-bottom:0;justify-content:flex-end}.fields{padding:10px 20px 17px}.fields label{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:center;gap:8px;margin:13px 0}.fields select,.fields input{width:100%}.fields p{margin:9px 0;font-size:13px;line-height:1.7}.fields h3{margin-top:9px}.fields .hint{font-size:12px}.vizOnly .shell{grid-template-columns:1fr;grid-template-areas:'head' 'work' 'foot'}.vizOnly aside{display:none}.vizOnly main{grid-template-rows:48px minmax(0,1fr) 45px minmax(112px,17vh)}#notice{position:fixed;left:40%;bottom:36px;transform:translateX(-50%);padding:10px 17px;background:#173940;border-radius:6px;color:white;font-size:13px;max-width:90vw;z-index:5;pointer-events:none;box-shadow:0 4px 14px #132d3433}
+@media(min-height:920px){.chunk{padding-block:20px}.switchrow{min-height:40px}.source{padding:14px}.item{min-height:37px}}
+@media(max-height:780px){.shell{grid-template-rows:53px minmax(0,1fr) 23px}main{grid-template-rows:43px minmax(0,1fr) 39px 148px}aside{grid-template-rows:43px 38px minmax(0,1fr) auto}.chunk{padding-block:12px}.ctrlfoot{padding-block:8px}.records{grid-template-rows:39px minmax(0,1fr)}.source{padding-block:8px}.item{min-height:32px;padding-block:5px}}
+@media(max-width:1210px){.shell{grid-template-columns:minmax(0,1fr) 326px}.site,.clockTitle{display:none}.status{gap:8px;padding:0 12px}.status>span{gap:4px}.status .icon{display:none}.viewhead{padding-inline:13px;gap:9px}.legend{gap:9px}.chunk,.ctrlheading,aside .tabs,.ctrlfoot{padding-inline:14px}.tabs{gap:13px}.pair{gap:7px}.overview{padding-inline:13px}.item{padding-inline:14px}.mode{font-size:12px}.status .sep{display:none}}
+@media(max-width:1030px){.shell{display:flex;flex-direction:column;height:auto;min-height:100dvh}header{padding:10px 14px;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:3}.timebar{gap:5px}.timebar .sep{display:none}h1{font-size:17px}main,.vizOnly main{grid-template-rows:44px max(332px,41vw) 41px 160px}aside{border-left:0;border-top:1px solid var(--stroke);grid-template-rows:44px 40px auto auto;flex:1}aside .tabs{justify-content:flex-start;gap:30px}.pane{overflow:visible}.chunk{padding:15px 20px}.ctrlfoot{position:sticky;bottom:0;padding:10px 18px}.footer{padding:7px 12px;flex-wrap:wrap;white-space:normal;gap:6px}.sheet>svg{min-width:772px}.clock{font-size:18px;min-width:75px}.ctrlheading,.ctrlfoot>.row{padding-inline:5px}.ctrlheading{padding-inline:18px}}
+@media(max-width:780px){.brand{width:26px;height:26px}.timebar{width:100%;justify-content:space-between;gap:4px}.timebar button,.timebar select{padding-inline:6px;min-height:30px;height:30px;font-size:12px}.timebar .tool{width:30px}.timebar #play{width:auto}.timebar #next{width:auto}.timebar select{width:60px}.timebar .icon{width:15px}.timebar .clock{font-size:17px;min-width:68px}.tabs{gap:12px}.legend{font-size:11px;gap:6px}.viewhead h2{font-size:14px}.viewhead{padding-inline:9px;gap:5px}.viewhead .mode,.viewhead .sep{display:none}.viewhead .tool{width:26px}.overview{padding:0 10px;gap:6px;flex-wrap:wrap;align-content:center}.overview .tabs{height:32px;flex:1;gap:14px}.pending{order:3;flex:0 0 100%;justify-content:start;font-size:12px;height:20px}.records{grid-template-rows:68px minmax(0,1fr)}main,.vizOnly main{grid-template-rows:40px 331px 38px 178px}.item{font-size:12px;grid-template-columns:63px 44px 1fr auto;gap:5px;padding:6px 10px}.status>span{margin-right:9px}.chunk{padding:13px 15px}#notice{left:50%;width:max-content}.timebar button#next{width:auto}.timebar button#play{width:auto}#reset .resetlabel{display:none}.fields label{grid-template-columns:96px minmax(0,1fr)}.footer .push{margin:0}.site{display:block;font-size:11px;padding-left:8px}.ctrlfoot{padding-inline:10px}}
+@media(max-width:445px){.clock{min-width:65px}.site,.timebar #tick,.optional{display:none}.timebar button#next{width:71px}.legend .swatch.line{width:12px}.timebar #reset{width:31px}.ctrlfoot .row{gap:4px}.ctrlfoot button{padding-inline:6px}.ctrlfoot input{width:55px}.source .small{font-size:11px}.tabs button{font-size:12px}.overview .tabs{gap:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.flow,.hot{display:none}}
+.sheet .dead{fill:var(--dead)}.sheet text.live,.sheet text.dead{font-weight:600}
+#diagram .flow{stroke:#ffb6b9}.pane .live{color:var(--live)}.pane .dead{color:var(--dead)}
+.pane span.live,.pane span.dead{font-weight:600}
+.pending time{flex:none;margin-inline:3px}
+.time-moving #clock,.time-moving .pending:not([hidden]) time,.time-moving #chargeLeft{color:#352609;background:#ffda61;border-radius:2px;box-shadow:0 0 0 3px #ffda61;text-align:center}
+#atsPanel .atsLine{margin-top:8px;flex-wrap:wrap;gap:4px 8px;font-size:13px}
+#atsPanel .atsLine b{overflow-wrap:anywhere}#atsPanel .atsLine button{margin-left:auto}
+#atsPanel .atsHint{margin:5px 0 9px;overflow-wrap:anywhere;line-height:1.55;font-size:12.5px}
+#atsPanel .atsHint.warn{background:#fff6e9;border-left:3px solid #d98722;padding:7px 9px;color:#894305}
+#atsPanel .atsCheck{font-size:12.5px;line-height:1.45;display:grid;grid-template-columns:1fr auto;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #e8edef}
+#atsPanel .atsCheck b{white-space:nowrap}#atsChecks{margin:9px 0 0}#atsChecks[open] summary{margin-bottom:4px}
+#atsPanel .atsCharge{display:flex;align-items:center;gap:14px;font-size:12px;margin:6px 4px 10px 0}
+#chargeProgress{min-width:40px;width:50px;flex:1;accent-color:var(--accent);height:9px}#chargeLeft{min-width:51px;font-weight:600}
+#atsJump{font-size:12px;min-height:26px;padding:2px;gap:6px;color:var(--muted)}
+#atsJump:hover{color:var(--accent)}#atsJump .icon{width:15px;height:15px}
+header .site{display:block;white-space:nowrap}
+.pending[hidden]{display:none}#gridWait{gap:9px;white-space:nowrap;min-width:0}#gridWait time{min-width:43px}#gridWait button{flex-shrink:0}
+@media(max-width:780px){#gridWait{height:28px;justify-content:flex-end}#gridWait button{margin-left:auto}}
+@media(max-width:1030px){header .site{font-size:12px;padding-left:9px}}
+@media(max-width:935px){header .timebar{width:100%;justify-content:space-between}}
+header{z-index:5}.identity{display:flex;align-items:center;gap:13px;flex:none}
+header .timebar{flex:none;margin-left:0}
+#atsDock{--ats:#76f1ce;--ats-bg:#19463f;--ats-edge:#388574;position:relative;flex:1 1 268px;max-width:360px;min-width:212px;margin:0 auto;color:var(--ink)}
+#atsDock[data-state="waiting"]{--ats:#ffe09b;--ats-bg:#463b25;--ats-edge:#b78c42}
+#atsDock[data-state="alarm"]{--ats:#ffb5aa;--ats-bg:#512d31;--ats-edge:#d67568}
+#atsDock>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 16px;grid-template-rows:18px 18px;align-items:center;gap:1px 8px;padding:4px 9px;margin:0;background:var(--ats-bg);border:1px solid var(--ats-edge);border-radius:6px;color:#fff;line-height:18px;white-space:nowrap}
+#atsDock>summary::-webkit-details-marker{display:none}
+#atsDock>summary:hover,#atsDock[open]>summary{border-color:var(--ats)}
+#atsDock>summary>[data-i="ChevronDown"]{grid-column:2;grid-row:1/3;display:grid;place-items:center;color:var(--ats)}
+#atsDock>summary .icon{width:16px;height:16px}
+#atsDock[open]>summary .icon{transform:rotate(180deg)}
+.atsTopRow{grid-column:1;grid-row:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.atsTopRow+.atsTopRow{grid-row:2}
+.atsTopRow>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.atsTopRow strong{font-size:14px;font-weight:650}.atsTopRow b{font-size:13px;color:var(--ats)}
+#atsTopMode{color:#e1eced}#atsTopSource{margin-right:6px}#atsTopTime{margin-left:6px;font-weight:600}
+.time-moving #atsTopTime{background:#ffda61;color:#352609;border-radius:3px;box-shadow:0 0 0 2px #ffda61}
+#atsPanel{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);width:min(360px,100vw - 28px);max-height:calc(100dvh - 85px);overflow:auto;overscroll-behavior:contain;margin:0;background:white;border:1px solid #b6cacc;border-radius:7px;box-shadow:0 10px 26px #0b2b3538;white-space:normal;padding:15px 16px}
+#atsPanel .atsLine{margin-top:4px}#atsPanel .atsHint{white-space:normal}
+@media(max-width:1340px){header{padding-inline:14px;gap:9px}.timebar{gap:5px}.timebar .sep{margin:0 2px}.identity{gap:9px}.identity .site{padding-left:9px}}
+@media(min-width:1031px) and (max-width:1220px){.identity{align-items:flex-start;flex-direction:column;gap:0}.identity h1{font-size:17px;line-height:22px}.identity .site{padding:0;border:0;font-size:11px}.timebar .clockTitle,.timebar .sep{display:none}}
+@media(max-width:1030px){header .timebar{width:100%;justify-content:space-between}#atsDock{margin-right:0;max-width:330px}#atsPanel{left:auto;right:0;transform:none;max-height:calc(100dvh - 110px)}}
+@media(max-width:640px){#atsDock{flex:1 0 100%;max-width:none;min-width:0;order:2}header .timebar{order:3}#atsPanel{max-height:calc(100dvh - 130px);width:100%}.identity{gap:7px}}
+#modal.logicHelp[open]{width:min(890px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
+#modal.logicHelp .modalbar,#modal.logicHelp .modalend{flex:none}
+#modal.logicHelp .fields{padding:18px 24px 24px;overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.logicHelp .fields h3{font-size:17px;margin:0 0 10px;color:#09695f}
+.logicHelp .fields h4{font-size:15px;margin:0 0 4px}
+.logicHelp .fields p{font-size:inherit;line-height:inherit;margin:5px 0}
+.logicHelp .scenes{margin:0 0 19px;padding:0;list-style-position:outside}
+.logicHelp .scenes>li{margin-left:24px;padding:9px 0 12px 3px;border-bottom:1px solid var(--stroke)}
+.logicHelp .scenes>li::marker{font-weight:700;color:var(--accent)}
+.logicHelp .scenes ul{list-style:disc;padding-left:19px;margin:3px 0 0}
+.logicHelp .scenes ul li+li{margin-top:5px}
+.logicHelp .failureTable{margin-top:14px;overflow:auto}
+.logicHelp table{border-collapse:collapse;width:100%;min-width:590px;table-layout:fixed;font-size:13px;line-height:1.7}
+.logicHelp th,.logicHelp td{padding:10px 12px;vertical-align:top;text-align:left;border:1px solid var(--stroke)}
+.logicHelp th{background:var(--faint);font-weight:600}.logicHelp thead th{background:#e7f3f0;color:#155e55;font-size:14px}
+.logicHelp thead th:first-child{width:98px}.logicHelp .fields td p{margin:0}.logicHelp .fields td p+p{margin-top:8px}
+@media(max-width:640px){#modal.logicHelp .fields{padding:13px 15px 20px}.logicHelp tbody th,.logicHelp thead th:first-child{position:sticky;left:0}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <header>
+  <div class="brand" data-i="Zap"></div><div class="identity"><h1>10 kV 电源投切仿真</h1><span class="site">制作人renlei01</span></div>
+  <details id="atsDock">
+   <summary title="中压备自投：模式、重新投入与逻辑诊断" aria-controls="atsPanel">
+    <span class="atsTopRow"><strong>中压备自投</strong><b><i class="point"></i><span id="atsTopPair"></span></b></span>
+    <span class="atsTopRow"><span id="atsTopMode"></span><span><span id="atsTopSource"></span><b id="atsTopState" aria-live="polite"></b><time id="atsTopTime" hidden></time></span></span>
+    <span data-i="ChevronDown"></span>
+   </summary>
+   <section id="atsPanel" class="chunk" aria-label="中压备自投操作"></section>
+  </details>
+  <div class="timebar row">
+   <span class="clockTitle">仿真时间</span><time id="clock" class="clock">00:00.0</time><span class="sep"></span>
+   <button id="play" data-a="play" title="暂停仿真时钟"></button>
+   <button id="tick" data-a="tick" title="暂停并前进 1 秒">+1 s</button>
+   <button id="next" data-a="next" title="暂停并执行下一时刻的动作"><span data-i="StepForward"></span>下一步</button>
+   <select id="speed" title="仿真倍速" aria-label="仿真倍速"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option><option value="60">60×</option><option value="120">120×</option></select>
+   <span class="sep"></span><button id="reset" data-a="reset" title="重置与初始运行方式"><span data-i="RotateCcw"></span><span class="resetlabel">重置</span></button>
+   <button class="tool" data-a="settings" title="初始接线与时序设置" aria-label="时序设置" data-i="Settings2"></button>
+   <button class="tool" data-a="help" title="中压逻辑" aria-label="中压逻辑" aria-haspopup="dialog" data-i="CircleHelp"></button>
+  </div>
+ </header>
+ <main>
+  <div class="viewhead row"><h2>一次接线图</h2><i class="sep"></i><span id="mode" class="mode ell"></span>
+   <div class="legend row push"><span><i class="swatch line" style="background:var(--live)"></i>带电</span><span><i class="swatch line" style="background:var(--dead)"></i>失电</span><span><i class="swatch" style="background:var(--shut)"></i>合闸</span><span><i class="swatch" style="background:var(--open)"></i>分闸</span><span><i class="swatch" style="background:#db8a29"></i>异常</span></div>
+   <button class="tool flat" data-a="sound" id="sound" aria-label="开关分合闸提示音" aria-pressed="true" title="分合闸提示音已开启，点击静音" data-i="Volume2"></button>
+   <button class="tool flat" data-a="zoom" id="zoom" title="展开单线图" aria-label="展开单线图" data-i="Maximize2"></button>
+  </div>
+  <div class="sheet" id="sheet"><svg id="diagram" viewBox="0 0 1120 452" role="group" aria-label="1AM 与 1BM 一次接线图"></svg></div>
+  <div class="status" id="status"></div>
+  <div class="records">
+   <div class="overview row"><nav id="pages" class="tabs" role="tablist" aria-label="记录分类"></nav><div class="pending" id="pending"></div>
+    <div class="pending" id="gridWait" hidden><span data-i="Timer"></span><span id="waitLabel"></span><time id="remaining" role="timer"></time><button class="main mini" data-a="skipWait" title="快进至当前倒计时结束，期间的预约信号仍按时生效"><span data-i="StepForward"></span>跳过等待</button></div>
+    <button class="tool flat" data-a="export" title="导出本次动作记录" aria-label="导出动作记录" data-i="Download"></button></div>
+   <div class="log" id="log" role="log" aria-label="动作记录"></div>
+  </div>
+ </main>
+ <aside id="aside">
+  <div class="ctrlheading row spread"><h2><span data-i="SlidersHorizontal"></span>仿真控制</h2><button class="flat mini" id="initial" data-a="settings" title="设置初始运行方式"></button></div>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="仿真控制"><button role="tab" data-a="tab:0">电源信号</button><button role="tab" data-a="tab:1">开关操作</button><button role="tab" data-a="tab:2">故障注入</button></nav>
+  <div class="pane" id="pane"></div>
+  <div class="ctrlfoot" id="ctrlfoot"><div class="row"><span class="small">信号注入</span><button class="mini ok" id="now" data-a="now">即时</button><button class="mini" id="later" data-a="later"><span data-i="Timer"></span>延时</button><input id="seconds" aria-label="预约延时秒数" type="number" min="0.1" max="86400" value="10" step="0.1"><span class="small">秒后</span></div><div id="planned" class="hint warn" hidden>下一次信号变更将加入待执行队列</div></div>
+ </aside>
+ <footer class="footer row"><span>离线仿真 · 非现场控制</span><i class="sep"></i><span id="profile"></span><span class="push" id="activity"></span></footer>
+</div>
+<dialog id="modal"></dialog><div id="notice" role="status" hidden></div>
+<template id="helpContent">
+ <h3>电气逻辑主线，以下7个大场景</h3>
+ <ol class="scenes">
+  <li>
+   <h4>市电互投</h4>
+   <p>正常运行，1AM-AK2、1BM-AK2合闸，母联1AM-AK12分闸。中压备自投正常，允许投入。</p>
+   <ul>
+    <li>1AM-AK2失电（无压无流），5秒跳1AM-AK2及1AM-AK5~1AM-AK11，延时1秒合1AM-AK12，依次合1AM-AK5~1AM-AK11。</li>
+    <li>1BM-AK2失电（无压无流），5秒跳1BM-AK2及1BM-AK5~1BM-AK11，延时1秒合1AM-AK12，依次合1BM-AK5~1BM-AK11。</li>
+   </ul>
+  </li>
+  <li>
+   <h4>市电自复</h4>
+   <ul>
+    <li>1AM-AK2同时给I、II段母线供电，AK12合闸。1BM-AK2来电，延时10min自复逻辑</li>
+    <li>1AM-AK2同时给I、II段母线供电，AK12合闸。1BM-AK2来电，但1AM-AK2失电，不延时，直接进入自复逻辑</li>
+    <li>1BM-AK2同时给I、II母线供电的情况，同上。</li>
+   </ul>
+  </li>
+  <li>
+   <h4>两路市电均失电，柴发启动</h4>
+   <p>两路1AM-AK2、1BM-AK2同时失电，市电进线开关分闸，母联及馈线开关全部是分闸状态。</p>
+   <ul>
+    <li>仅1AM-AK4进线有压得电，并机信号完成。1AM-AK4同时给I、II段母线供电。</li>
+    <li>仅1BM-AK4进线有压得电，并机信号完成。1BM-AK4同时给I、II段母线供电。</li>
+    <li>1AM-AK4和1BM-AK4同时带电。</li>
+    <li>母联开关1AM-AK12拒动但无闭锁信号（综保故障、断路器手分、开关柜就地位），处于合闸时。只合闸1AM-AK4，同时给I、II段母线供电。</li>
+    <li>母联开关1AM-AK12拒动但无闭锁信号（综保故障、断路器手分、开关柜就地位），处于合闸时。只合闸1AM-AK4，但1AM-AK4合闸失败。1BM-AK4同时给I、II段母线供电。</li>
+   </ul>
+  </li>
+  <li><h4>两路市电均失电，柴发之间自投</h4><p>同市电互投</p></li>
+  <li><h4>两路市电均失电，柴发供电后自复</h4><p>同市电自复</p></li>
+  <li>
+   <h4>并机失败，市电恢复</h4>
+   <ul>
+    <li>并机失败，但是1AM-AK2、1BM-AK2恢复，分别按顺序自复</li>
+    <li>并机失败，但是1AM-AK2恢复，1BM-AK2无压。1AM-AK2同时给I、II段母线供电。</li>
+    <li>并机失败，但是1BM-AK2恢复，1AM-AK2无压。1BM-AK2同时给I、II段母线供电。</li>
+   </ul>
+  </li>
+  <li>
+   <h4>柴发供电时，市电恢复</h4>
+   <p>不管柴发是1AM-AK4和1BM-AK4同时供电，还是单个通过母联供电，逻辑如下：</p>
+   <ul>
+    <li>仅1AM-AK2市电来电，延时10min跳开AM-AK4及母联、馈线开关。执行自复</li>
+    <li>仅1BM-AK2市电来电，延时10min跳开AM-AK4及母联、馈线开关。执行自复</li>
+    <li>1AM-AK2和1BM-AK2同时来电，延时10min跳开AM-AK4及母联、馈线开关。执行自复</li>
+    <li>母联开关1AM-AK12拒动，但无闭锁。只合闸1AM-AK4，同时给I、II段母线供电。</li>
+    <li>母联开关1AM-AK12拒动，但无闭锁。1AM-AK4合闸失败。只合闸1BM-AK4，同时给I、II段母线供电。</li>
+   </ul>
+  </li>
+ </ol>
+ <h3>异常场景逻辑</h3>
+ <p>不同开关失效的应对机制应该是不一样的，可以分为市电进线、母联、馈出线、柴发进线几种；如果将所有开关失效进行穷举组合的话，可能有几十种场景，相应逻辑会非常复杂；从系统稳定的角度考虑，本方案考虑单个开关失效的场景。</p>
+ <div class="failureTable" tabindex="0" role="region" aria-label="异常场景逻辑">
+  <table aria-label="断路器跳闸失败和合闸失败方案">
+   <thead><tr><th scope="col">断路器</th><th scope="col">跳闸失败方案</th><th scope="col">合闸失败方案</th></tr></thead>
+   <tbody>
+    <tr>
+     <th scope="row">市电进线</th>
+     <td>出现在失电场景。如此时再进行其它合闸，市电进线来电后会造成并列运行。因此，此时应该结束整个逻辑并报警（低压备自投经过延时会动作，完成失电段的持续供电，运维人员可正常进入市电进线开关拒跳的检修，然后手动合母联，由另外1路市电供电，低压备自投进行来电自复操作）</td>
+     <td>出现在来电自复场景，如果已经有1条进线合闸运行，（低压备自投经过延时会动作，完成失电段的持续供电，运维人员可正常进入市电进线开关拒合的检修，检修正常后，然后手动合进线开关，低压备自投进行来电自复操作）</td>
+    </tr>
+    <tr>
+     <th scope="row">母联</th>
+     <td>出现在来电自复场景。如母联跳闸失败，仍由之前的进线供电，影响不大。因此应该立即结束逻辑并报警（运维人员接到告警信号后，可进入手动切换操作，手动断开母联开关，恢复市电供电）</td>
+     <td>出现在单个进线失电场景。如合闸失败，仍有1条进线供电，此时可以通过低压备自投恢复供电，因此可以不用进行处理，可以直接结束逻辑并报警（运维人员接受到告警信号后，可进入手动检修，母联开关检修正常后，可手动合母联，低压备自投进行自复操作）</td>
+    </tr>
+    <tr>
+     <th scope="row">出线</th>
+     <td>每次电源切换都会涉及。如跳闸失败，切换电源后可能出现涌流，根据实际情况可以允许1个馈出线跳闸失败，此时只需记录报警事件，逻辑仍往下执行（运维人员可接受告警信号，不进行任何操作）</td>
+     <td>每次电源切换都会涉及。合闸失败后可以通过低压备自投供电，影响不大，逻辑可继续执行，需要报警即可（运维人员接受到告警信号后，可进入手动检修，该出线开关检修正常后，可手动合该出线开关，低压备自投进行来电自复操作）</td>
+    </tr>
+    <tr>
+     <th scope="row">柴发进线</th>
+     <td><p>场景1：柴发之间备自投，处理同市电进线。</p><p>场景2：柴发供电情况下市电来电自复。此时再进行后续合进线操作将导致并列，因此应该立即结束逻辑并报警（运维人员可接受告警信号，进入手动复电操作）</p></td>
+     <td><p>场景1：柴发之间备自投，处理同市电进线。</p><p>场景2：两路进线均失电后投柴发。此时若两路柴发进线开关同时拒动，已无电源可用，只能停止自动切换，转由人工操作，因此应该立即结束逻辑并报警（运维人员可接受告警信号，进入手动复电操作）</p></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</template>
+<script id="engine">
+'use strict';
+const sides=[0,1], section=['Ⅰ段','Ⅱ段'], city=['A2','B2'], diesel=['A4','B4'], tie='T';
+const mains=[...city,...diesel,tie], feeders=sides.map(i=>Array.from({length:7},(_,n)=>'AB'[i]+(n+5)));
+const outgoing=feeders.flat(), keys=[...mains,...outgoing], isoOf={A2:'A1',B2:'B1',T:'B12'};
+const side=k=>+(k[0]==='B'), code=k=>k===tie?'1AM-AK12':`1${k[0]}M-AK${k.slice(1)}`;
+const kind=k=>k===tie?'母联':city.includes(k)?'市电进线':diesel.includes(k)?'柴发进线':Object.values(isoOf).includes(k)?'隔离手车':'馈线';
+const src=k=>k===tie?'母联':`${side(k)+1}#${city.includes(k)?'市电':'柴发'}`;
+const label=k=>`${code(k)} ${kind(k)}`, fixed=(n,a,b)=>Math.max(a,Math.min(b,n));
+const time=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')+'.'+Math.floor((t+1e-6)*10)%10;
+const presets={S:['A2','B2'],A:['A2','T'],B:['B2','T'],D:['A4','B4'],X:['A4','T'],Y:['B4','T'],U:['A2'],V:['B2'],O:[]};
+const names={S:'双市电分列',A:'1# 市电带双段',B:'2# 市电带双段',D:'双柴发分列',X:'1# 柴发带双段',Y:'2# 柴发带双段',U:'1# 市电单段',V:'2# 市电单段',O:'全部分闸'};
+const faults={main:'中压主用故障',backup:'中压备用故障',gm:'柴发主用故障',gb:'柴发备用故障',pt0:'1# 进线 PT 故障',pt1:'2# 进线 PT 故障',bus0:'Ⅰ段母线 PT 故障',bus1:'Ⅱ段母线 PT 故障',dc0:'中压直流控母故障',dc1:'中压直流合母故障',gdc0:'柴发直流控母故障',gdc1:'柴发直流合母故障',gpt:'并机柜 PT 跳闸',eg0:'1EG11 综保故障',eg1:'2EG11 综保故障',em0:'1EG11 手动',em1:'2EG11 手动',syncFail:'柴发并机失败',ring:'并机通信单链断开',gmanual:'并机启动柜手动',oilManual:'油机进线手合',out:'中压备自投退出',hold:'自投手复',remoteTrip:'手跳 / 遥跳闭锁'};
+const deviceFlags={local:'就地手动',bad:'综保故障',body:'本体故障',failOpen:'拒分',failClose:'拒合',trip:'事故跳闸',spare:'备用闭锁'};
+const defaults={profile:'test',restore:600,sync:55};
+const chargeSeconds=22;
+const mapKeys=(ks,fn)=>Object.fromEntries(ks.map(k=>[k,fn(k)]));
+// 虚拟时间只在事件间推进。脚本注入外部信号；联锁、自动命令与人工试操在模型内统一判定。
+class Station{
+ constructor(cfg={},initial='S',empty=false){
+  this.cfg={...defaults,...cfg}; this.t=0; this.q=[]; this.order=0; this.log=[]; this.trace=[];
+  const on=Array.isArray(initial)?initial:presets[initial], gen=!empty&&diesel.some(k=>on.includes(k));
+  this.s={b:mapKeys(keys,k=>({on:mains.includes(k)?on.includes(k):!empty&&initial!=='O'&&(initial!=='U'||!side(k))&&(initial!=='V'||!!side(k))})),
+   isol:{A1:true,B1:true,B12:true}, f:{}, feed:mapKeys([...city,...diesel],k=>{let v=on.includes(k)&&!empty;return {v,zero:!v,contact:true}}),
+   eg:diesel.map(k=>gen&&on.includes(k)),gen:gen?'并机完成':'待机',start:gen,lock:'',stage:'',returnNotice:'',charged:!empty&&['S','D'].includes(initial),
+   lv:[true,true],lvTie:false,empty,manualGen:false,flash:false,lvWatch:null,hot:[],early:false,offSince:[null,null],endpoint:true};
+  this.note('初态',empty?'空载电气闭锁试验':names[initial]+' · '+(this.s.charged?'互投已充电 22 s':'预置运行方式'));
+ }
+ get test(){return this.cfg.profile==='test'}
+ get b(){return this.s.b} get f(){return this.s.f}
+ get delay(){return this.test?this.cfg.restore:600}
+ get mvFail(){return this.f.main&&this.f.backup}
+ get gFail(){return this.f.gm&&this.f.gb}
+ note(type,msg,tag='',id=''){this.log.push({t:this.t,type,msg,tag,id})}
+ at(dt,text,fn,group='mv'){
+  this.q.push({t:Math.round((this.t+dt)*1000)/1000,order:this.order++,text,fn,group});
+  this.q.sort((a,b)=>a.t-b.t||+(a.group!=='input')-+(b.group!=='input')||a.order-b.order);
+ }
+ cancel(...groups){this.q=this.q.filter(e=>!groups.includes(e.group))}
+ step(){const ev=this.q.shift();if(!ev)return false;this.t=ev.t;this.s.hot=[];ev.fn();this.check();this.observeLow();return true}
+ advance(dt){const end=Math.round((this.t+dt)*1000)/1000;let n=0;while(this.q.length&&this.q[0].t<=end){this.step();if(++n>1500)throw Error('事件循环异常')}this.t=end}
+ next(){if(this.q.length)this.advance(this.q[0].t-this.t)}
+ run(limit=2000){let n=0;while(this.q.length&&n++<limit)this.step();if(this.q.length)throw Error('事件队列未收敛');return this}
+ closed(){return mains.filter(k=>this.b[k].on)}
+ matches(x){return mains.every(k=>this.b[k].on===presets[x].includes(k))}
+ check(){if(this.closed().length>2||sides.some(i=>this.b[city[i]].on&&this.b[diesel[i]].on))throw Error('主开关闭锁约束被破坏')}
+ voltage(k){return this.s.feed[k].v&&(!diesel.includes(k)||(this.s.gen==='并机完成'&&this.s.eg[side(k)]))}
+ line(k){return this.voltage(k)&&!this.b[k].test&&(!isoOf[k]||this.s.isol[isoOf[k]])}
+ own(i){return [city[i],diesel[i]].find(k=>this.line(k)&&this.b[k].on)}
+ bus(i){return this.own(i)||(this.b.T.on&&this.s.isol.B12&&this.own(1-i))||''}
+ count(i){return feeders[i].filter(k=>this.b[k].on).length}
+ loaded(i){return this.bus(i)?this.count(i):0}
+ noPower(k){const r=this.s.feed[k];return !this.voltage(k)&&r.zero&&r.contact&&!this.bus(side(k))&&!this.f['bus'+side(k)]&&!(city.includes(k)&&this.f['pt'+side(k)])}
+ // 重新投入只能复归控制器记忆的闭锁，不改变仍在输入的故障、手车位置或开关状态。
+ interlocks(){
+  const active=[],latched=[];
+  if(this.s.empty)active.push('空载试验');
+  if(this.s.lock)latched.push(this.s.lock);
+  if(this.f.out)latched.push('中压备自投已退出');
+  if(this.f.remoteTrip)latched.push(faults.remoteTrip);
+  if(this.mvFail)active.push('中压主备均失电');
+  for(const f of ['pt0','pt1','bus0','bus1','dc0','dc1'])if(this.f[f])active.push(faults[f]);
+  for(const k of mains){const d=this.b[k];
+   for(const p of ['bad','body','trip','local'])if(d[p])active.push(code(k)+' '+deviceFlags[p]);
+   if(d.test)active.push(code(k)+' 断路器在试验位');
+   if(isoOf[k]&&!this.s.isol[isoOf[k]])active.push(code(isoOf[k])+' 隔离手车在试验位');
+  }
+  return {active,latched};
+ }
+ get block(){const {active,latched}=this.interlocks();return active[0]||latched[0]||''}
+ get chargeEvent(){return this.q.find(e=>e.group==='charge')}
+ get chargeReady(){return !this.block&&(this.matches('S')||this.matches('D'))&&sides.every(i=>this.bus(i))}
+ atsState(){
+  const {active,latched}=this.interlocks(),s=this.s;
+  const useGen=diesel.some(k=>this.b[k].on)||(!city.some(k=>this.b[k].on)&&s.start&&!city.some(k=>this.voltage(k)));
+  const pair=useGen?diesel:city,other=useGen?city:diesel;
+  const transfer=['A','B','X','Y'].some(p=>this.matches(p))&&sides.every(i=>this.bus(i));
+  const rows=pair.map(k=>[`${src(k)} ${code(k)} 合位`,this.b[k].on,code(k)+' 未合闸']);
+  rows.push(['母联 1AM-AK12 分位',!this.b.T.on,'母联在合位']);
+  for(const k of other)if(this.b[k].on)rows.push([code(k)+' 分位',false,code(k)+' 在合位']);
+  for(const i of sides)rows.push([section[i]+'母线有压',!!this.bus(i),section[i]+'母线失压']);
+  const missing=rows.filter(r=>!r[1]).map(r=>r[2]);
+  rows.push(['无故障及位置闭锁',!active.length],['自动投入且无记忆闭锁',!latched.length]);
+  const refusal=[];
+  for(const k of mains)for(const p of ['failOpen','failClose'])if(this.b[k][p])refusal.push(code(k)+' '+deviceFlags[p]);
+  const blockers=[...active,...refusal];
+  if(s.early)blockers.push('并机前来电，待现场判定');
+  if(!transfer)blockers.push(...missing);
+  const charging=this.chargeEvent,ready=this.chargeReady&&s.charged;
+  let state='未充电',hint='',attention=false;
+  if(active.length){state='闭锁';hint=active.join('、');attention=true}
+  else if(s.early){state='待判定';hint='并机前市电恢复，等待现场判定。';attention=true}
+  else if(s.returnNotice){state='自复受阻';hint=s.returnNotice;attention=true}
+  else if(s.stage){state=s.stage;hint=this.q.find(e=>e.group==='mv')?.text||''}
+  else if(charging){state='充电中';hint='两段有压，正在确认互投许可。'}
+  else if(ready){state='已就绪';hint='互投充电完成。'}
+  else if(!transfer&&missing.length){
+   const waiting=s.start&&['启动中','并机完成','并机失败'].includes(s.gen)&&!this.closed().length;
+   if(waiting&&!latched.length){state='等待供电';hint=s.gen==='启动中'?'等待柴发并机反馈。':s.gen==='并机失败'?'并机失败，等待市电恢复。':'等待柴发进线有压及投入许可。'}
+   else {state=latched.length?'闭锁':'未充电';hint=missing.join('、')+'，不满足互投充电条件。';attention=true}
+  }else if(latched.length||!transfer){
+   state='待投入';attention=true;hint=refusal.length?refusal.join('、'):'供电条件已满足，可重新投入备自投。';
+  }else{state='转供中';hint=this.mode()+(this.f.hold?'，自投手复，保持现状。':'，等待电源恢复。')}
+  return {rows,active,latched,blockers,refusal,transfer,ready,charging,state,hint,attention,source:useGen?'柴发':'市电'};
+ }
+ rearm(){
+  const a=this.atsState();
+  if(this.s.stage)return this.note('提示',`${this.s.stage}进行中，保留原备自投`,'rearmBusy');
+  if(a.charging)return this.note('提示','互投正在充电，保持原计时','rearmBusy');
+  if(a.ready)return this.note('提示','备自投已就绪，无需重复投入','rearmBusy');
+  if(a.blockers.length)return this.note('闭锁','备自投未重新投入：'+a.blockers.join('、'),'rearmDenied');
+  this.s.lock='';this.f.remoteTrip=false;this.f.out=false;
+  this.note('复归','备自投重新投入 · '+(this.f.hold?'自投手复':'自投自复')+(a.transfer?'，保持母联转供并复核自复条件':'，开始互投充电'),'rearm');
+  this.reconcile();
+ }
+ reason(k,on,manual=false){let d=this.b[k],i=side(k);
+  if(d.trip)return '事故跳闸闭锁，禁止二次动作';if(d.body)return '开关本体故障';if(d.test)return '断路器在试验位';
+  if(!manual&&d.local)return '就地手动，远程命令闭锁';
+  if(this.f.dc0||on&&this.f.dc1)return '直流操作电源异常';
+  if(on){
+   if(isoOf[k]&&!this.s.isol[isoOf[k]])return '隔离手车不在工作位';
+   if(mains.includes(k)&&!d.on&&this.closed().length>=2)return '五选二闭锁，已有两台主开关合位';
+   if(k!==tie&&mains.includes(k)&&this.b[city.includes(k)?diesel[i]:city[i]].on)return '同段市电与柴发互锁';
+   if(d.spare||d.bad&&(!manual||outgoing.includes(k)))return d.spare?'备用回路禁止合闸':'综保故障闭锁';
+   if(manual&&mains.includes(k)&&k!==tie&&!this.s.empty&&!this.line(k)&&this.bus(i))return '对侧有压，禁止向失压进线反送电';
+   if(!manual&&k!==tie&&mains.includes(k)&&!this.line(k))return '进线无压';
+   if(!manual&&outgoing.includes(k)&&!this.bus(i))return '母线尚未有压';
+  }
+  if(d.on!==on&&d[on?'failClose':'failOpen'])return on?'拒合':'拒分';return '';
+ }
+ op(k,on,manual=false,quiet=false){const why=this.reason(k,on,manual),d=this.b[k],act=on?'合闸':'分闸';
+  if(why){this.note('闭锁',`${code(k)} ${act}未执行：${why}`,'deny',k);this.s.hot.push(k);return false}
+  if(d.on===on){if(!quiet&&manual)this.note('提示',`${code(k)} 已在${on?'合':'分'}位`);return true}
+  d.on=on;this.s.hot.push(k);this.trace.push({t:this.t,k,on,manual});this.check();
+  if(!quiet)this.note(manual?'人工':act,`${label(k)}${on?'合闸':'分闸'}`,on?'close':'open',k);
+  return true;
+ }
+ rack(k,isol,work){const d=this.b[k],id=isol?isoOf[k]:k;let why=d.on?'断路器在合位，禁止摇动':!isol&&work&&isoOf[k]&&!this.s.isol[isoOf[k]]?'隔离手车在试验位，断路器禁止摇入':'';
+  if(!isol&&d.test===!work)why='断路器已在目标位置';
+  if(why){this.note('闭锁',`${code(id)}：${why}`,'rack',id);return false}
+  if(isol)this.s.isol[id]=work;else d.test=!work;this.note('人工',`${code(id)} 摇至${work?'工作':'试验'}位`);this.reconcile();return true;
+ }
+ manual(k,on){const changed=this.b[k].on!==on;if(this.op(k,on,true)&&changed&&mains.includes(k)&&!this.s.empty){this.abort('人工操作，退出自动备自投');if(!on)this.f.remoteTrip=true;this.s.charged=false}this.observeLow()}
+ clearLock(){this.s.lock='';this.f.remoteTrip=false;this.s.early=false;this.note('复归','备自投闭锁已复归，重新核对许可');this.reconcile()}
+ devices(list,on){let done=[];for(const k of list)if(this.b[k].on!==on&&this.op(k,on,false,true))done.push(k);
+  if(done.length)this.note(on?'合闸':'分闸',`${done.map(code).join('、')} ${on?'合':'分'}闸`);
+ }
+ cut(indices,manual=false){for(const i of indices){let n=0;for(let k of feeders[i])if(this.b[k].on&&this.op(k,false,manual,true))n++;
+  if(n)this.note(manual?'人工':'分闸',`${section[i]} ${n} 路馈线同时分闸`,'cut',i)}}
+ feedIn(indices,finish=true){
+  if((this.matches('S')||this.matches('D'))&&sides.every(i=>this.bus(i))&&!this.block)this.charge();
+  for(let i of indices){if(!this.bus(i)){this.note('告警',section[i]+'无压，禁止顺合');continue}
+   feeders[i].forEach((k,j)=>{if(!this.b[k].on)this.at(2+2*j+i,code(k)+' 顺合',()=>{
+    if(!this.block&&this.bus(i)){if(!this.op(k,true))this.note('告警',code(k)+' 跳过，其余回路继续')}
+    else this.note('告警',code(k)+' 顺合条件消失');
+   })});
+  }
+  if(finish)this.finishAfter();
+ }
+ finishAfter(){const t=Math.max(this.t,...this.q.filter(e=>e.group==='mv').map(e=>e.t));this.at(t-this.t,'备自投完成',()=>this.finish())}
+ finish(){this.s.stage='';this.note('完成',this.summary(),'done');this.reconcile()}
+ summary(){return sides.map(i=>`${section[i]} ${this.bus(i)?src(this.bus(i)):'失压'} · ${this.loaded(i)}/7`).join('　')}
+ abort(why=''){this.cancel('mv','charge');this.s.stage='';this.s.returnNotice='';if(why)this.note('提示',why)}
+ stop(why){this.abort();this.s.lock=why;this.s.charged=false;this.note('闭锁',why+'，终止中压自动动作','lock')}
+ charge(){if(!this.s.charged&&!this.chargeEvent&&this.chargeReady){
+  this.note('计时',`双段有压，互投重新充电 ${chargeSeconds} s`);
+  this.at(chargeSeconds,'互投充电完成',()=>{if(this.chargeReady){this.s.charged=true;this.note('就绪','互投充电完成，开放自动切换','charged')}},'charge')}}
+ dropOutput(i){this.s.eg[i]=false;Object.assign(this.s.feed[diesel[i]],{zero:true,v:false})}
+ flag(k,v){this.f[k]=v;this.note(v?'告警':'复归',faults[k]+(v?'':'已解除'),k,v);
+  if(['main','backup','gm','gb'].includes(k)&&v&&!(k.startsWith('g')?this.gFail:this.mvFail))this.note('冗余',(k.startsWith('g')?'柴发':'中压')+'单机接管，备自投保持','redundant');
+  if(k==='gpt'&&v){this.cancel('gen','cool');this.s.gen='停机';this.s.manualGen=true;this.s.start=false;for(let i of sides)this.dropOutput(i);this.note('分闸','并机开关跳闸，机组解列停机；恢复后须手动启机','ptstop')}
+  if(k==='ring'&&v)this.note('冗余','环网单链中断，机组保持运行','ringAlarm');
+  if((k==='eg0'||k==='eg1')&&v)this.dropOutput(+k[2]);
+  if(k==='hold'&&v&&this.s.stage==='市电自复等待')this.abort('手复模式取消自动返回');
+  if(k==='syncFail'&&!v&&this.s.gen==='并机失败'){this.s.gen='待机';this.s.start=false}
+  this.reconcile();
+ }
+ setDevice(k,p,v){const d=this.b[k];d[p]=v;
+  this.note(v?'告警':'复归',`${code(k)} ${deviceFlags[p]}${v?'':'已解除'}`,'dev:'+p,k);
+  if(v&&p==='trip'&&d.on){d.on=false;this.s.hot.push(k);this.trace.push({k,on:false,manual:false,t:this.t,trip:true});this.note('保护',code(k)+' 事故跳闸','trip',k)}
+  this.reconcile();
+ }
+ power(list,up){for(let k of list){let r=this.s.feed[k];r.v=up;r.zero=!up;this.s.hot.push(k)}
+  if(up&&this.s.stage==='母联自投'&&list.includes(this.s.lost)&&city.includes(this.s.lost))this.s.flash=true;
+  this.note(up?'复电':'失电',list.map(src).join('、')+(up?' 恢复有压':' 无压且无流，综保接点'+(list.every(k=>this.s.feed[k].contact)?'有效':'不完整')),up?'up':'loss',list.join(','));this.reconcile()
+ }
+ signal(k,p,v){this.s.feed[k][p]=v;this.note('信号',src(k)+' · '+({v:v?'有压':'无压',zero:v?'无流':'有流',contact:v?'接点有效':'接点缺失'})[p]);this.reconcile()}
+ observeLow(){const s=this.s;if(s.empty)return;
+  for(let i of sides){if(this.bus(i))s.offSince[i]=null;else if(s.offSince[i]===null)s.offSince[i]=this.t}
+  if(s.lvWatch!==null&&(!this.bus(1-s.lvWatch)||this.bus(s.lvWatch))){this.cancel('low');s.lvWatch=null}
+  if(s.lvWatch!==null||s.lvTie||!this.test)return;
+  for(let i of sides){if(!this.bus(i)&&this.bus(1-i)&&!this.voltage(city[i])&&this.voltage(city[1-i])&&(this.b.T.bad||this.b.T.failClose||this.b.T.local||s.lock==='母联转供失败')){
+   const seconds=this.b.T.bad?80:30;s.lvWatch=i;
+   this.note('低压',`母联不可用，${section[i]}低压备投按失压后 ${seconds}/${seconds+2} s 判断`);
+   for(let j=0;j<2;j++)this.at(Math.max(0,s.offSince[i]+seconds+j*2-this.t),j?'低压母联合闸':section[i]+'低压进线分闸',()=>{
+    if(this.bus(i)||!this.bus(1-i))return;
+    if(!j){s.lv[i]=false;this.note('低压',section[i]+'低压进线分闸','lvOpen',i)}
+    else if(!s.lv[i]){s.lvTie=true;this.note('低压','400 V 等值母联合闸，健全段转供','lvTie')}
+   },'low');
+  }}
+ }
+ lowReset(){if(!sides.every(i=>this.bus(i)))return this.note('闭锁','两段未全部恢复，低压不复归');this.s.lvTie=false;this.s.lv=[true,true];this.s.lvWatch=null;this.cancel('low');this.note('低压','低压等值母联分，恢复分列')}
+ terminal(){this.s.endpoint=!this.s.endpoint;this.note('末端','末端模拟负载'+(this.s.endpoint?'投入':'退出')+'，动环、BA、视频实际状态需现场核验','terminal')}
+ schedule(dt,msg,job){if(!dt){job();this.check();return}
+  this.at(dt,msg,job,'input');this.note('预约',`+${dt} s · ${msg}`);
+ }
+ cancelInput(n){this.q=this.q.filter(e=>e.group!=='input'||e.order!==n);this.note('取消','已撤销预约的信号变更')}
+ mode(){return Object.keys(presets).map(n=>this.matches(n)?names[n]:'').find(Boolean)||'非标准接线'}
+ readSignal(k){let r=this.s.feed[k];return `${this.voltage(k)?'有压':'无压'} · ${r.zero||!this.b[k].on?'无流':'有流'}`}
+ // 双路失压的柴发启动通道独立于中压备自投，即使主备控制器均退出也保留综保启机。
+ reconcile(){const s=this.s;
+  if(s.empty)return;this.observeLow();s.returnNotice='';
+  if(this.chargeEvent&&!this.chargeReady){this.cancel('charge');this.note('提示','互投充电条件中断，计时清零','chargeReset')}
+  const dead=city.every(k=>this.noPower(k)),bothOff=city.every(k=>!this.voltage(k)),live=city.filter(k=>this.voltage(k));
+  if(!dead)this.cancel('start');if(!live.length)s.early=false;
+  if(s.stage==='母联自投'&&city.includes(s.lost)&&this.voltage(s.lost))s.flash=true;
+  if(dead&&!s.start&&!s.manualGen&&s.gen!=='并机失败'&&!this.q.some(e=>e.group==='start')){
+   if(this.test)this.at(5,'双失压确认 · 发送启机信号',()=>{if(city.every(k=>this.noPower(k)))this.startGen()},'start');else this.startGen();
+  }
+  if(this.block){let was=s.stage||s.charged;this.abort();s.charged=false;if(was)this.note('闭锁',this.block+'，中压备自投退出','inhibit');return}
+  if(s.stage==='双路失压确认'&&!dead)this.abort('双失压判据复归');
+  if(s.stage==='失压确认'&&(!this.noPower(s.lost)||!this.bus(1-side(s.lost))))this.abort('失压判据改变，原延时取消');
+  if(s.stage==='市电自复等待'&&(!live.length||s.returnKey&&(!this.voltage(s.returnKey)||!this.bus(0)||!this.bus(1))||!s.returnKey&&!this.voltage(s.firstGrid)))this.abort('市电恢复条件变化，取消原计时');
+  if(s.stage==='柴发自复等待'&&(!this.voltage(s.returnKey)||live.length))this.abort('柴发自复条件变化，取消原计时');
+  if(s.stage==='并机失败复电等待'&&!this.voltage(s.firstGrid))this.abort('原来电侧再次失压，取消原计时');
+  if((s.stage==='柴发自复等待'||s.stage==='市电自复等待')&&!this.allowReturn(s.returnKey?[s.returnKey]:live))return;
+  if(dead&&city.some(k=>this.b[k].on)&&s.stage!=='双路失压确认'&&!diesel.some(k=>this.b[k].on)){
+   this.abort();s.stage='双路失压确认';this.note('计时','两段无压、两进线无流，5 s 后切除中压回路');
+   this.at(5,'双市电解列',()=>this.blackout());return;
+  }
+  if(s.stage)return;
+  const split=this.matches('S')?city:this.matches('D')?diesel:null;
+  if(split){if(sides.every(i=>this.bus(i)))this.charge();else this.cancel('charge');
+   const k=split.find(k=>!this.voltage(k));if(k&&this.bus(1-side(k))){
+    if(!this.noPower(k)){this.note('闭锁',src(k)+'：有流、接点缺失或母线判据不满足','current');return}
+    if(!s.charged){this.note('闭锁','互投充电未完成，禁止失电自投');return}
+    this.single(k);return;
+   }
+  }
+  if(this.b.T.on){for(const pair of [city,diesel]){let run=pair.find(k=>this.b[k].on),standby=pair.find(k=>!this.b[k].on);
+   if(!run||!standby||!this.voltage(standby))continue;
+   if(pair===city&&!this.voltage(run)&&this.noPower(run)){this.exchange(standby);return}
+   if(pair===diesel&&live.length)break;
+   if(this.voltage(run)){this.restoreSide(standby);return}
+  }}
+  if(diesel.some(k=>this.b[k].on)&&live.length){this.returnGrid(true);return}
+  if([...city,...diesel].every(k=>!this.b[k].on)){
+   if(live.length&&s.start){if(s.gen==='启动中'&&!s.early){s.early=true;this.note('记录','并机尚未完成时市电恢复：保留现场判定，暂停自动回切','early')}
+    if(!s.early&&(s.gen==='并机失败'||s.gen==='并机完成'&&!diesel.some(k=>this.voltage(k))))this.returnGrid(false);return}
+   if(bothOff&&s.gen==='并机完成'&&diesel.some(k=>this.voltage(k))&&!this.f.oilManual)this.takeDiesel();
+  }
+ }
+ single(k){const i=side(k),s=this.s,seg=section[i];s.stage='失压确认';s.lost=k;
+  this.note('计时',`${src(k)}无压无流、${seg}无压、对侧有压，延时 5 s`);
+  this.at(5,`${code(k)} 分闸`,()=>{
+   if(!this.noPower(k)||!this.bus(1-i)){this.abort('失电条件消失');return}
+   s.stage='母联自投';s.charged=false;
+   if(!this.op(k,false)){this.stop(code(k)+' 未分，禁止转供');return}
+   this.at(this.test?1:0,seg+'馈线切除',()=>{this.cut([i]);this.at(this.test?2:1,'母联合闸',()=>{
+    if(!this.bus(1-i)||!this.op(tie,true)||!this.bus(i)){this.stop('母联转供失败');return}
+    this.feedIn([i]);
+   })});
+  });
+ }
+ // 先校验待投入进线自身的合闸许可。此时母联或柴发尚未分闸，五选二等接线联锁仍在实际合闸时由 op 校验。
+ allowReturn(targets){
+  const s=this.s;
+  let why=this.block||(this.f.hold?'自投手复':'');
+  if(!why&&!targets.length)why='无进线恢复有压';
+  for(const k of targets){
+   if(why)break;
+   const d=this.b[k];
+   if(!this.line(k))why=code(k)+' 进线无压';
+   else if(d.failClose)why=code(k)+' 拒合';
+   else if(d.spare)why=code(k)+' 备用闭锁';
+   else if(diesel.includes(k)&&this.f.oilManual)why=code(k)+' 油机进线手合';
+  }
+  if(!why)return true;
+  // 仅撤销自复，不闭锁健全侧供电，也不取消其他通道的预约和充电。
+  this.cancel('mv');s.stage='';
+  const run=this.b.T.on&&sides.map(i=>this.own(i)).find(Boolean);
+  const path=run?`维持${src(run)}通过母联带两段母线`:'保留原供电方式';
+  s.returnNotice=`${why}，${diesel.includes(targets[0])?'柴发':'市电'}自复条件不满足，${path}。`;
+  this.note('保持',s.returnNotice,'returnBlocked');return false;
+ }
+ restoreSide(k){const g=diesel.includes(k),s=this.s,i=side(k),d=g?5:this.delay;
+  if(this.f.hold){this.note('保持','自投手复，不自动切回','hold');return}
+  if(!this.allowReturn([k]))return;
+  s.stage=g?'柴发自复等待':'市电自复等待';s.returnKey=k;
+  this.note('计时',src(k)+`恢复，稳定 ${d} s 后分母联`,'returnWait');
+  this.at(d,'自复 · 分母联',()=>{
+   if(!this.allowReturn([k]))return;
+   s.stage='分段自复';if(!this.op(tie,false)){this.stop('母联拒分，保留原供电');return}
+   const stagger=this.test&&s.flash&&!g;
+   this.at(stagger?1:0,section[i]+'馈线分闸',()=>{this.cut([i]);this.at(stagger?2:1,code(k)+' 合闸',()=>{
+    if(!this.op(k,true)||!this.bus(i)){this.stop('进线合闸失败，需人工复电');return} s.flash=false;this.feedIn([i])
+   })});
+  });
+ }
+ exchange(k){this.s.stage='市电交替失压';this.note('计时','原供电侧失电且另一路恢复，5 s 后解列');
+  this.at(5,'原供电路径解列',()=>{if(!this.line(k)||this.voltage(city[1-side(k)])){this.abort('交替条件消失');return}
+   this.devices([tie,...city],false);this.cut(sides);if(this.closed().length)return this.stop('原回路未全分');
+   this.at(1,'恢复侧市电投入',()=>this.oneSource(k,true));
+  });
+ }
+ blackout(){if(!city.every(k=>this.noPower(k)))return this.abort('失电条件复归');
+  this.s.stage='双路解列';this.s.charged=false;this.devices([...city,tie],false);
+  if(city.some(k=>this.b[k].on))return this.stop('市电进线拒分，禁止柴发合闸');
+  if(this.b.T.on)this.note('告警','母联保持合位，按单电源专用分支处理');
+  this.at(this.test&&this.gFail?1:0,'两段馈线解列',()=>{this.cut(sides);this.s.stage='';this.s.flash=false;this.note('待命','中压解列，等待柴发并机及进线有压','isolated');this.reconcile()});
+ }
+ startGen(manual=false){const s=this.s;
+  if(['启动中','并机完成'].includes(s.gen)){this.note('提示','机组已启动');return}
+  if(this.f.gpt||this.f.gdc0||this.f.gdc1||!manual&&(this.gFail||this.f.gmanual||s.manualGen)){
+   this.note('闭锁','柴发自动启机不可用，检查控制电源及手动启机条件','genBlocked');return}
+  const cold=s.gen==='冷却中';this.cancel('cool','start');s.start=true;s.manualGen=false;s.gen='启动中';
+  this.note(manual?'人工':'启机',`${manual?'一键启机':this.block?'综保独立发启机信号':'市电失电，发柴发启机信号'}${cold?' · 冷却中重新启动':''}`,cold?'restart':'start');
+  this.at(this.cfg.sync,'柴发并机反馈',()=>{
+   if(this.f.syncFail){s.gen='并机失败';this.note('告警','并机失败，两路柴发无压','failed');this.reconcile();return}
+   s.gen='并机完成';this.note('并机','柴发并机完成','sync');
+   if(!this.gFail&&!this.f.gmanual)this.output(sides);else this.note('待命','等待手动合并机输出柜','waitOut');
+  },'gen');
+ }
+ output(list,manual=false,close=true){const s=this.s;
+  if(close&&(s.gen!=='并机完成'||this.f.gpt||this.f.gdc0||this.f.gdc1)){this.note('闭锁','未满足并机输出条件');return}
+  for(const i of list){if(close&&(this.f['eg'+i]||!manual&&this.f['em'+i])){this.note('闭锁',`${i+1}EG11 不具备自动合闸条件`,'egDeny',i);continue}
+   s.eg[i]=close;Object.assign(s.feed[diesel[i]],{v:close,zero:!close});this.note(manual?'人工':'输出',`${i+1}EG11 并机输出开关${close?'合':'分'}闸`,close?'eg':'egOff',i);
+  }this.reconcile()
+ }
+ takeDiesel(){const s=this.s,pair=diesel.filter(k=>this.line(k)),special=this.b.T.on;
+  const wait=special?10:this.test?5:pair.length===2?0:10;
+  s.stage='柴发投入';this.note('计时',`${pair.length} 路柴发有压，并机完成${wait?'，延时 '+wait+' s':''}`);
+  this.at(wait,'柴发投入判定',()=>{
+   if(this.f.oilManual||city.some(k=>this.b[k].on||this.voltage(k))||s.gen!=='并机完成'){this.abort('自动投入条件改变');return}
+   const ok=diesel.filter(k=>this.line(k));if(!ok.length)return this.stop('无可用柴发进线');
+   if(special)return this.priority(ok);
+   const good=ok.filter(k=>this.op(k,true));
+   if(!good.length)return this.stop('柴发进线合闸失败');
+   if(good.length===2)this.feedIn(sides);else this.splitLoad(good[0],this.test?5:1);
+  });
+ }
+ priority(ok){const [first,other]=ok;
+  if(this.op(first,true))this.splitLoad(first,1);
+  else if(other)this.at(1,'优先侧拒合，改投另一路',()=>this.oneSource(other,false));
+  else this.stop('无可用备用回路');
+ }
+ oneSource(k,afterFeed){if(!this.op(k,true))return this.stop('单电源投入失败');this.splitLoad(k,afterFeed?15+side(k):1)}
+ splitLoad(k,wait){const i=side(k);this.feedIn([i],false);
+  this.at(wait,this.b.T.on?'确认母联合位':'母联转供另一段',()=>{
+   if(!this.bus(i)||!this.op(tie,true)||!this.bus(1-i))return this.stop('单电源转供不成功');
+   this.note('确认','母联合位，对侧母线有压');this.feedIn([1-i]);
+  });
+ }
+ returnGrid(running){const s=this.s,d=running?this.delay:120;
+  if(this.f.hold){this.note('保持','自投手复，保留当前运行方式','hold');return}
+  if(running&&!this.allowReturn(city.filter(k=>this.voltage(k))))return;
+  s.stage=running?'市电自复等待':'并机失败复电等待';s.returnKey='';s.firstGrid=city.find(k=>this.voltage(k));
+  this.note('计时',`${running?'柴发带载':'柴发未输出'}，市电恢复稳定 ${d} s 后按可用路数回切`,'returnWait');
+  this.at(d,'市电回切判定',()=>{
+   const targets=city.filter(k=>this.voltage(k));
+   if(running&&!this.allowReturn(targets))return;
+   if(!targets.some(k=>this.line(k))||this.f.hold)return this.abort('市电回切条件消失');
+   s.stage='市电回切';this.devices([...diesel,tie],false);this.cut(sides);
+   if(diesel.some(k=>this.b[k].on))return this.stop('柴发未分，禁止合市电');
+   this.at(running?2:0,'市电进线投入',()=>{
+     const ok=targets.filter(k=>this.line(k));if(!ok.length)return this.stop('两路市电均未恢复');
+    if(this.b.T.on)this.priority(ok);
+    else if(ok.length===1&&!running)this.oneSource(ok[0],true);
+    else {for(let k of ok)if(!this.op(k,true))return this.stop('市电进线拒合');
+     if(ok.length===1&&!this.op(tie,true))return this.stop('母联拒合');this.feedIn(sides)}
+    if(running||s.gen==='并机完成'){if(city.some(k=>this.b[k].on))this.cool();else this.at(1,'核实市电接管',()=>{if(city.some(k=>this.b[k].on))this.cool()})}
+    else {s.start=false;s.gen='待机'}
+   });
+  });
+ }
+ cool(){this.s.start=false;this.s.gen='冷却中';for(let i of sides)this.dropOutput(i);this.note('停机','发柴发停机信号，机组进入冷却','cool');
+  this.at(60,'柴发冷却结束',()=>{this.s.gen='待机';this.note('停机','冷却完成，机组待机')},'cool')}
+}
+</script>
+<script id="ui">
+'use strict';
+/* Lucide icons, ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+ Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
+const speaker='<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>';
+const glyph={
+ ChevronDown:'<path d="m6 9 6 6 6-6"/>',
+ Volume2:speaker+'<path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+ VolumeX:speaker+'<line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+ Zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+ Activity:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+ RotateCcw:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ Play:'<polygon points="6 3 20 12 6 21 6 3"/>',Pause:'<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+ StepForward:'<line x1="6" x2="6" y1="4" y2="20"/><polygon points="10,4 20,12 10,20"/>',
+ SlidersHorizontal:'<path d="M21 4h-7M10 4H3m18 8H12m-4 0H3m18 8h-5m-4 0H3M14 2v4M8 10v4m8 4v4"/>',
+ Settings2:'<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+ Maximize2:'<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+ Minimize2:'<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+ Download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+ Timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+ Power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',PowerOff:'<path d="M18.36 6.64A9 9 0 0 1 20.77 15"/><path d="M6.16 6.16a9 9 0 1 0 12.68 12.68"/><path d="M12 2v4"/><path d="m2 2 20 20"/>',
+ CircleHelp:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',X:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ RadioTower:'<path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>',
+ Factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>'
+};
+const $=id=>document.getElementById(id),ico=n=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${glyph[n]}</svg>`;
+document.querySelectorAll('[data-i]').forEach(x=>x.innerHTML=ico(x.dataset.i));
+let m=new Station(),running=true,initial='S',tab=0,page=0,selected='A2',delayed=false,expanded=false,scrolls=[0,0,0],noticeId,lastFrame=performance.now();
+// 音效只观察实际分合位，避免同批开关叠音，也不让音频设备状态干扰备自投。
+const switchAudio=(()=>{
+ const Audio=window.AudioContext||window.webkitAudioContext,button=$('sound');
+ let enabled=!!Audio,ctx,output,previous,lastTone=-Infinity,lastDirection;
+ function display(){
+  button.disabled=!Audio;button.setAttribute('aria-pressed',String(enabled));
+  button.innerHTML=ico(enabled?'Volume2':'VolumeX');
+  button.title=!Audio?'当前浏览器不支持提示音':enabled?'分合闸提示音已开启，点击静音':'分合闸提示音已静音，点击开启';
+ }
+ function unavailable(){enabled=false;display();button.title='提示音不可用，点击重试'}
+ function prepare(){
+  if(!enabled)return;
+  try{
+   if(!ctx||ctx.state==='closed'){
+    ctx=new Audio();output=ctx.createGain();output.connect(ctx.destination);lastTone=-Infinity;
+   }
+   if(ctx.state!=='running')ctx.resume().catch(unavailable);
+  }catch{unavailable()}
+ }
+ function toggle(){
+  enabled=!enabled;display();
+  if(enabled)prepare();
+  if(output)output.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.004);
+ }
+ function cue(closed,delay=0){
+  const t=ctx.currentTime+delay;
+  if(running&&closed===lastDirection&&t-lastTone<.09)return;
+  lastDirection=closed;lastTone=t;
+  const osc=ctx.createOscillator(),env=ctx.createGain();
+  osc.frequency.setValueAtTime(closed?520:490,t);
+  osc.frequency.exponentialRampToValueAtTime(closed?780:325,t+.052);
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.065,t+.006);
+  env.gain.exponentialRampToValueAtTime(.0001,t+.125);
+  osc.connect(env);env.connect(output);osc.start(t);osc.stop(t+.13);
+ }
+ function sync(reset){
+  const old=previous;
+  previous=[...keys.map(k=>m.b[k].on),...m.s.eg,...m.s.lv,m.s.lvTie,m.s.endpoint];
+  if(reset){lastTone=-Infinity;return}
+  if(!enabled||!ctx||!old||document.hidden)return;
+  const opened=previous.some((on,i)=>!on&&old[i]),closed=previous.some((on,i)=>on&&!old[i]);
+  try{if(opened)cue(false);if(closed)cue(true,opened ? 0.13 : 0)}catch{unavailable()}
+ }
+ display();return {prepare,toggle,sync};
+})();
+const point=(yes=true)=>`<i class="point ${yes?'good':'warn'}"></i>`;
+const btn=(a,t,c='',off=false,title=t)=>`<button data-a="${a}" class="${c}" title="${title.replace(/<[^>]+>/g,'')}" ${off?'disabled':''}>${t}</button>`;
+const activeFlags=k=>Object.keys(deviceFlags).filter(f=>m.b[k][f]);
+const desc=k=>m.b[k].test?'试验位':activeFlags(k).map(f=>deviceFlags[f])[0]||'远方自动';
+const isAbnormal=k=>m.b[k].test||activeFlags(k).length>0;
+const voltageClass=v=>v?'live':'dead',tone=v=>`var(--${voltageClass(v)})`,posColor=v=>v?'var(--shut)':'var(--open)';
+const feederLive=k=>!!m.bus(side(k))&&m.b[k].on;
+const voltageText=(v,t)=>`<span class="${voltageClass(v)}">${t}</span>`;
+function draw(){
+ const s=m.s,B=m.b,F=m.f,bus=i=>!!m.bus(i),pieces=[];
+ const text=(x,y,v,c='',align='middle')=>`<text x="${x}" y="${y}" text-anchor="${align}" class="${c}">${v}</text>`;
+ const line=(x,y,u,v,p,thick=false,flow=false)=>`<path d="M${x} ${y}L${u} ${v}" class="wire ${thick?'busbar':''}" stroke="${tone(p)}"/>`+(p&&flow&&running?`<path d="M${x} ${y}L${u} ${v}" class="flow"/>`:'');
+ const touch=(action,title,x,y,w,h,body,sel=false)=>`<g tabindex="0" role="button" class="hit" aria-label="${title}" data-a="${action}"><title>${title}</title>${sel?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="selected"/>`:''}${body}<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="area"/></g>`;
+ const dev=(k,x,y,w,h,shape)=>touch('pick:'+k,label(k)+' · '+(B[k].on?'合闸':'分闸')+' · '+desc(k),x,y,w,h,shape,selected===k&&tab===1&&!expanded);
+ const block=(k,x,y,r=14)=>{
+  const d=B[k],ab=isAbnormal(k);return `${s.hot.includes(k)?`<circle class="hot" cx="${x}" cy="${y}" r="${r+9}" fill="none"/>`:''}${ab?`<rect x="${x-r-4}" y="${y-r-4}" width="${2*r+8}" height="${2*r+8}" fill="#fff2cb" stroke="#d58b23" stroke-width="2" rx="5"/>`:''}<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${posColor(d.on)}" rx="3"/>${text(x,y+5,d.on?'合':'分','sym')}`
+ };
+ const isol=(x,y,work,hor=false)=>`<g transform="translate(${x} ${y}) rotate(${hor?90:0})" fill="none" stroke="${work?'#435d69':'#b8761d'}" stroke-width="2.3"><rect x="-12" y="-11" width="24" height="22" fill="#f8fafb" stroke="none"/><path d="M-8 -10L0 -3 8 -10M-8 10L0 3 8 10${work?'M0 -9V9':'M0 5L-9 -4'}"/></g>`;
+ for(let i of sides){
+  const x0=i?1090:30,x1=i?627:493,z=i?-1:1,mid=i?867:253,pt=i?1082:38;
+  pieces.push(line(x0,238,x1,238,bus(i),true));
+  pieces.push(touch('pt:'+i,section[i]+'母线 PT',pt-31,105,62,97,line(pt,182,pt,236,bus(i))+`<g fill="none" stroke="${F['bus'+i]?'#cd7920':tone(bus(i))}" stroke-width="2"><circle cx="${pt}" cy="160" r="12"/><circle cx="${pt}" cy="175" r="12"/></g>`+text(pt,120,'AK3','num')+text(pt,140,F['bus'+i]?'故障':'PT',F['bus'+i]?'isalert':'sub')));
+  for(let k of [city[i],diesel[i]]){
+   const grid=city.includes(k),x=grid?(i?978:142):(i?754:366),pos=i?'end':'start',on=m.voltage(k),iso=isoOf[k],work=s.isol[iso],xL=x+z*24;
+   // EG11 分位时，并机母排可以带电，但 AK4 进线仍无压。
+   const sourceLive=grid||s.eg[i]?on:s.gen==='并机完成';
+   const state=sourceLive?'有压':grid||s.gen==='并机完成'?'无压':s.gen;
+   pieces.push(line(x,46,x,80,sourceLive),line(x,86,x,144,m.line(k)),line(x,148,x,237,bus(i),false,B[k].on&&bus(i)));
+   pieces.push(touch('source:'+k,src(k)+' · '+state,x-92,8,184,39,`<g transform="translate(${x-73} 15)" fill="none" stroke="${tone(sourceLive)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph[grid?'RadioTower':'Factory']}</g>`+text(x-13,33,`${i+1}# ${grid?'市电':'柴发'}`,'cap')+text(x+35,32,state,voltageClass(sourceLive),'start')));
+   if(grid)pieces.push(touch('isolate:'+k,code(iso)+' 隔离手车',x-(i?129:19),61,148,45,isol(x,83,work)+text(xL,80,code(iso),'num',pos)+text(xL,99,F['pt'+i]?'进线 PT 异常':work?'隔离 · 工作位':'隔离 · 试验位',!work||F['pt'+i]?'isalert sub':'sub',pos)));
+   else pieces.push(touch('eg:'+i,`${i+1}EG11 并机输出 · AK4${on?'有压':'无压'}`,x-(i?129:19),61,148,45,`<rect x="${x-10}" y="73" width="20" height="20" rx="2" fill="${posColor(s.eg[i])}"/>`+text(x,88,s.eg[i]?'合':'分','sym')+text(xL,80,(i+1)+'EG11','num',pos)+text(xL,99,F['eg'+i]?'综保故障':F['em'+i]?'输出 · 手动':on?'输出有压':'输出无压',F['eg'+i]||F['em'+i]?'sub isalert':'sub '+voltageClass(on),pos)));
+   pieces.push(dev(k,x-(i?129:21),121,150,55,block(k,x,148)+text(xL,146,code(k),'num',pos)+text(xL,166,desc(k),isAbnormal(k)?'sub isalert':'sub',pos)));
+   if(B[k].on&&bus(i))pieces.push(`<path d="M${x-6} 194l6 7 6-7" stroke="${tone(true)}" stroke-width="2.6" fill="none"/>`);
+  }
+  pieces.push(text(mid,208,`1${'AB'[i]}M  ·  10 kV ${section[i]}母线`,'label '+voltageClass(bus(i))),text(mid,227,`${bus(i)?src(m.bus(i))+'供电':'母线失压'}   ${m.loaded(i)}/7`,'sub '+voltageClass(bus(i))));
+  feeders[i].forEach((k,j)=>{
+   const x=(i?1057:63)+j*67*z,down=feederLive(k),ab=isAbnormal(k),tr=[11,12,13,14,15,21,31][j];
+   let shape=line(x,240,x,291,bus(i))+line(x,292,x,352,down,false,down)+line(x,388,x,406,down)+`<circle cx="${x}" cy="238" r="4" fill="${tone(bus(i))}"/>`;
+   shape+=block(k,x,292,11)+text(x,330,'AK'+(j+5),'num bgtext'+(ab?' isalert':''));
+   shape+=`<g stroke="${tone(down)}" stroke-width="2.2" fill="none"><circle cx="${x}" cy="363" r="12"/><circle cx="${x}" cy="377" r="12"/><path d="M${x-5} 400l5 7 5-7"/></g>`;
+   shape+=text(x,428,ab?desc(k):'TR'+tr,ab?'sub isalert':'sub '+voltageClass(down));
+   pieces.push(dev(k,x-31,248,62,192,shape));
+  });
+ }
+ const through=B.T.on&&bus(0)&&s.isol.B12;
+ pieces.push(line(493,238,535,238,bus(0)),line(535,238,591,238,B.T.on?bus(0):bus(1)&&s.isol.B12),line(591,238,627,238,bus(1)));
+ if(through)pieces.push(`<path d="M${m.own(0)?494:626} 238H${m.own(0)?626:494}" class="flow"/>`);
+ pieces.push(dev('T',495,140,130,74,text(560,162,'母联','cap')+text(560,184,'1AM-AK12','num')+text(560,204,desc('T'),isAbnormal('T')?'sub isalert':'sub')),
+ dev('T',508,214,55,49,block('T',535,238,15)),touch('isolate:T','1BM-AK12 母联隔离手车',568,215,48,46,isol(591,238,s.isol.B12,true)),
+ touch('isolate:T','母联隔离手车',501,262,118,51,text(560,282,'1BM-AK12','num')+text(560,302,s.isol.B12?'隔离 · 工作位':'隔离 · 试验位',s.isol.B12?'sub':'isalert sub')));
+ $('diagram').innerHTML=pieces.join('');
+}
+const seg=(a,labels,n)=>`<div class="segment">${labels.map((v,i)=>btn(`${a}:${i}`,v,n===i?'active':'')).join('')}</div>`;
+function toggle(a,label,yes,risk=true){return `<div class="switchrow"><span class="${yes&&risk?'warn':''}">${label}</span><button class="toggle ${risk?'risk':''}" role="switch" aria-label="${label}" aria-checked="${!!yes}" title="${label}：${yes?'开':'关'}" data-a="${a}"></button></div>`}
+const flags=ks=>ks.split(' ').map(k=>toggle('flag:'+k,faults[k],m.f[k])).join('');
+const part=(t,cap,content,id='')=>`<section class="chunk" id="${id}"><h3>${t}<span class="caption">${cap}</span></h3>${content}</section>`;
+const kv=(k,v)=>`<div class="kv row spread"><small>${k}</small><b>${v}</b></div>`;
+const details=(id,title,body)=>`<details id="${id}"><summary>${title}</summary>${body}</details>`;
+const pair=(a,b)=>`<div class="pair">${a}${b}</div>`;
+const choice=(value,caption,cur)=>`<option value="${value}"${cur===value?' selected':''}>${caption}</option>`;
+function signals(ks){return ks.map(k=>{const r=m.s.feed[k];return `<div class="signal"><span class="mono">${k[0]}-AK${k[1]}</span>${btn('sig:'+k+':v',r.v?'有压':'无压',voltageClass(r.v))}${btn('sig:'+k+':zero',r.zero?'无流':'有流',r.zero?'alert':'')}${btn('sig:'+k+':contact',r.contact?'接点有效':'接点缺失',r.contact?'':'alert')}</div>`}).join('')+'<p class="hint">接点指综保无压无流反馈许可。独立量为注入值，图上带电状态另计。</p>'}
+const atsModes=['自投自复','自投手复','退出'];
+function renderAts(a){
+ const dock=$('atsDock'),panel=$('atsPanel'),f=m.f,mode=f.out?2:f.hold?1:0;
+ const pair=m.mvFail?'主备失电':f.main?'备用接管':f.backup?'主用运行':'主备正常';
+ const alarm=m.mvFail||a.active.length&&!m.s.empty||m.s.lock||f.remoteTrip||m.s.returnNotice;
+ dock.dataset.state=alarm?'alarm':a.attention||f.main||f.backup||a.charging||m.s.stage?'waiting':'normal';
+ $('atsTopPair').textContent=pair;
+ $('atsTopMode').textContent=m.s.empty?'空载试验':atsModes[mode];
+ $('atsTopSource').textContent=m.s.stage||a.charging||m.s.empty?'':a.source+'互投';
+ const state=m.s.empty||f.out?'已退出':a.state;
+ if($('atsTopState').textContent!==state)$('atsTopState').textContent=state;
+ $('atsTopTime').hidden=!a.charging||!!m.s.stage;
+ const content=seg('ats',atsModes,mode)+atsInspector(a);
+ if(content!==panel._body){
+  const open=$('atsChecks')?.open,top=panel.scrollTop;
+  panel.innerHTML=content;panel._body=content;
+  $('atsChecks').open=!!open;panel.scrollTop=top;
+ }
+}
+function atsInspector(a){
+ const busy=m.s.empty||!!m.s.stage||a.ready||!!a.charging||(a.transfer&&!m.block);
+ const canResume=!busy&&!a.blockers.length;
+ const reason=a.attention||a.transfer&&!m.s.stage?a.hint:'';
+ const title=busy?a.hint:a.blockers.length?'未满足：'+a.blockers.join('、'):'复归备自投闭锁并恢复原投切模式';
+ const charge=a.charging?`<div class="atsCharge"><span>互投充电</span><progress id="chargeProgress" aria-label="互投充电进度" max="${chargeSeconds}" value="0"></progress><time id="chargeLeft" role="timer"></time></div>`:'';
+ const checks=a.rows.map(([name,ok])=>`<div class="atsCheck"><span>${name}</span><b class="${ok?'good':'warn'}">${ok?'满足':'不满足'}</b></div>`).join('');
+ const events=[...a.latched,...a.refusal];
+ const result=a.charging?'充电中':m.s.charged?'已完成':'未充电';
+ const detail=checks+`<div class="atsCheck"><span>连续充电 ${chargeSeconds} s</span><b class="${m.s.charged?'good':'dim'}">${result}</b></div>`+
+  (events.length?`<p class="atsHint warn">${events.join('、')}</p>`:'');
+ return `<div class="row atsLine"><span class="dim">${a.source}互投</span><b class="${a.attention?'warn':'good'}">${a.state}</b>${btn('tab:2','主备故障','mini flat good')}</div>`+
+  (reason?`<p id="atsReason" role="status" class="atsHint ${a.attention?'warn':'dim'}">${reason}</p>`:'')+charge+
+  btn('rearm',ico('Power')+'故障恢复后重新投入','wide '+(canResume?'main':'') ,busy,title)+
+  details('atsChecks','备自投逻辑诊断 · '+a.source+'互投充电条件',detail);
+}
+function chargeClock(){
+ const left=$('chargeLeft');if(!left)return;
+ const ev=m.chargeEvent;if(!ev)return;
+ const seconds=fixed(ev.t-m.t,0,chargeSeconds);
+ left.textContent=seconds.toFixed(1)+' s';$('atsTopTime').textContent=left.textContent;$('chargeProgress').value=chargeSeconds-seconds;
+}
+function supply(){let s=m.s,f=m.f;
+ const cards=city.map((k,i)=>{const v=m.voltage(k);return `<div class="source"><h3><i class="point ${voltageClass(v)}"></i>${i+1}# 市电<span class="small">${k[0]}-AK2</span></h3><div class="value">${voltageText(v,m.readSignal(k))}</div>${btn('power:'+k+':'+Number(!v),ico(v?'PowerOff':'Power')+(v?'无压且无流':'恢复市电'),v?'trip':'ok',false,src(k)+(v?'进线无压且无流':'恢复有压'))}</div>`});
+ let grid=part('市电进线',s.empty?'空载试验':'1AM / 1BM',pair(...cards)+pair(btn('power:both:0','双路同时失电','',!city.some(k=>m.voltage(k))&&!delayed),btn('power:both:1','双路恢复','',city.every(k=>m.voltage(k))&&!delayed))+details('meter','独立电压、电流及综保接点',signals(city)),'cityPanel');
+ let gen=part('柴发系统',s.gen+' · '+(s.start?'启动信号有效':'无启动信号'),
+  pair(btn('gen','一键启机','',!delayed&&['启动中','并机完成'].includes(s.gen)),btn('outputs:both:1','合双路输出','',!delayed&&s.gen!=='并机完成'))+
+   `<div class="gap">${sides.map(i=>{let k=diesel[i],e=s.eg[i],v=m.voltage(k);return `<div class="row switchrow" id="out${i}"><b class="mono">${i+1}EG11</b>${voltageText(v,v?'有压':'无压')}${btn(`outputs:${i}:${+!e}`,e?'分输出':'合输出','mini push',!e&&!delayed&&s.gen!=='并机完成')}${btn(`power:${k}:${+!v}`,v?'进线失电':'进线恢复','mini',!e&&!delayed)}</div>`}).join('')}</div>`+
+  details('gMeter','柴发独立信号与启动柜',signals(diesel)+flags('gmanual oilManual')),'genPanel');
+ let lv=part('低压及末端','400 V 等值',kv('进线 1 / 母联 / 进线 2',[s.lv[0],s.lvTie,s.lv[1]].map(v=>v?'合':'分').join('　 /　 '))+pair(btn('lvreset','低压复归','',!s.lvTie&&!delayed),btn('terminal',s.endpoint?'末端负载分闸':'末端负载合闸')));
+ return grid+gen+lv;
+}
+function switches(){const k=selected,b=m.b[k],id=isoOf[k],s=m.s,on=b.on,feed=outgoing.includes(k);
+ const group=(name,ks)=>`<optgroup label="${name}">${ks.map(a=>choice(a,label(a)+' · '+(m.b[a].on?'合位':'分位'),k)).join('')}</optgroup>`;
+ const select=`<select id="device" aria-label="选择操作开关">${group('主开关',mains)+group('Ⅰ段馈线',feeders[0])+group('Ⅱ段馈线',feeders[1])}</select>`;
+ let status=kv('断路器',`<span class="${on?'bad':'good'}">${on?'合闸':'分闸'}</span>　${b.test?'试验位':'工作位'}`);
+ if(feed)status+=kv('馈线下端',voltageText(feederLive(k),feederLive(k)?'带电':'失电'));
+ else if(k!==tie)status+=kv('进线',voltageText(m.voltage(k),m.readSignal(k)));
+ const why=m.reason(k,!on,true);
+ let act=part('开关操作',`主开关合位 ${m.closed().length} / 2`,select+`<div class="gap">${status}</div>`+seg('local',['远方自动','就地手动'],+!!b.local)+`<div class="gap">${pair(btn('op:'+k+':0','手动分闸','ok',!on&&!delayed),btn('op:'+k+':1','手动合闸','trip',on&&!delayed))}</div>`+(why?`<p class="hint warn gap">${on?'分闸':'合闸'}闭锁：${why}</p>`:''));
+ let cart=feed?'':part('手车位置',id?'断路器与隔离联锁':'断路器',`<div class="row spread"><span class="small">${code(k)}</span>${seg('rack:0',['工作位','试验位'],+!!b.test)}</div>`+(id?`<div class="row spread gap"><span class="small">${code(id)} 隔离</span>${seg('rack:1',['工作位','试验位'],+!s.isol[id])}</div>`:''),'cart');
+ let fs=part('本柜信号',code(k),['bad','body','trip','failOpen','failClose',...(feed?['spare']:[])].map(p=>toggle('dev:'+k+':'+p,deviceFlags[p],b[p])).join(''));
+ const batch=part('整段馈线操作','逐柜校验闭锁',sides.map(i=>`<div class="switchrow"><span>${section[i]} · ${m.count(i)}/7 合位</span><div class="row">${btn(`bank:${i}:0`,'全分','mini')}${btn(`bank:${i}:1`,'全合','mini')}</div></div>`).join(''));
+ return act+cart+fs+batch;
+}
+function failures(){const f=m.f;
+ return part('中压备自投',m.mvFail?'主备失电':f.main?'备用接管':f.backup?'主用运行':'主备正常',flags('main backup')+btn('pairfail:mv',m.mvFail?'主备恢复':'主备全部断电','wide gap '+(m.mvFail?'ok':'trip')))+
+ part('开关柜故障','综保 / 拒动 / 手自动',`<div class="trio">${mains.map(k=>btn('pick:'+k,src(k),isAbnormal(k)?'alert':'')).join('')}${btn('pick:A5','馈线')}</div>`)+
+ part('电压互感器','PT',flags('pt0 pt1 bus0 bus1'),'ptPanel')+
+ part('柴发控制及并机',m.gFail?'主备均故障':f.gm||f.gb?'单机运行':'主备正常',flags('gm gb')+btn('pairfail:gen',m.gFail?'柴发主备恢复':'柴发主备全部故障','wide gap')+`<div class="gap">${flags('gpt gmanual oilManual syncFail ring')}</div>`,'gfPanel')+
+ part('应急电源出线柜','并机室',flags('eg0 eg1 em0 em1'),'egPanel')+part('直流电源','控母 / 合母',flags('dc0 dc1 gdc0 gdc1'));
+}
+function showPane(fresh=false,target=''){
+ const el=$('pane'),s=m.s,opens=Array.from(el.querySelectorAll('details[open]'),e=>e.id);
+ const top=fresh?scrolls[tab]:el.scrollTop;
+ let prefix='';
+ if(m.block&&!s.empty)prefix=`<div class="statebar issue">中压自动退出 · ${m.block}${s.lock||m.f.remoteTrip?'<br>'+btn('unlock','闭锁复归','mini'):''}</div>`;
+ else if(s.early)prefix='<div class="statebar issue">并机前来电，等待现场判定，未自动回切。</div>';
+ else if(s.empty)prefix='<div class="statebar">空载试验 · 自动备自投退出，电气闭锁有效</div>';
+ else if(s.stage)prefix=`<div class="statebar">${s.stage} · ${m.q.find(e=>e.group==='mv')?.text||'检测中'}</div>`;
+ else if(s.manualGen)prefix='<div class="statebar issue">并机柜 PT 跳闸后，等待手动启机。</div>';
+ else if(tab!==0&&m.atsState().attention)prefix=`<div class="statebar issue">${m.atsState().hint} ${btn('diagnosis','查看诊断','mini')}</div>`;
+ const content=prefix+[supply,switches,failures][tab]();
+ if(el._body!==content||fresh){el.innerHTML=content;el._body=content;for(let id of opens)if($(id))$(id).open=true;el.scrollTop=top}
+ chargeClock();
+ if(target&&$(target))el.scrollTop=$(target).getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-5;
+ Array.from($('tabs').children).forEach((a,i)=>a.setAttribute('aria-selected',tab===i));
+ $('now').className='mini '+(!delayed?'ok':'');$('later').className='mini '+(delayed?'alert':'');$('planned').hidden=!delayed;$('ctrlfoot').classList.toggle('on',delayed);
+}
+function conditions(){let a=[];const s=m.s;
+ if(s.lock)a.push(['闭锁',s.lock,'unlock','复归']);
+ for(const [k,v] of Object.entries(faults))if(m.f[k])a.push(['信号',v,'flag:'+k,'解除']);
+ for(let k of keys){for(let p of activeFlags(k))a.push(['本柜',`${code(k)} ${deviceFlags[p]}`,'dev:'+k+':'+p,'解除']);
+  if(m.b[k].test||isoOf[k]&&!s.isol[isoOf[k]])a.push(['手车',`${code(k)} 回路试验位`,'pick:'+k,'查看']);
+ }
+ for(let k of [...city,...diesel]){let r=s.feed[k];if((city.includes(k)||s.eg[side(k)])&&(!m.voltage(k)||!r.contact)&&!s.empty)a.push(['进线',src(k)+' · '+m.readSignal(k)+(r.contact?'':' · 接点缺失'),'tab:0','查看'])}
+ if(s.early)a.push(['记录','并机未完成时市电恢复，待现场记录']);
+ return a;
+}
+function records(reset=false){const list=$('log'),scroll=reset?0:list.scrollTop,alarm=conditions();
+ $('pages').innerHTML=['动作记录','待执行','当前信号'].map((h,i)=>`<button role="tab" aria-selected="${page===i}" data-a="page:${i}">${h}<span class="count">${[m.log.length,m.q.length,alarm.length][i]}</span></button>`).join('');
+ const row=(t,type,msg,c,op='')=>`<div class="item"><time>${t}</time><span class="word ${c}">${type}</span><span>${msg}</span>${op}</div>`;
+ if(page===0)list.innerHTML=m.log.slice(-500).reverse().map(e=>row(time(e.t),e.type,e.msg,['告警','保护','闭锁','失电'].includes(e.type)?'err':['复电','就绪','完成','合闸','并机'].includes(e.type)?'info':['分闸','低压'].includes(e.type)?'off':'')).join('');
+ if(page===1)list.innerHTML=m.q.map(e=>row(time(e.t),({input:'预约',gen:'柴发',start:'启机',low:'低压',cool:'冷却',charge:'充电',mv:'中压'})[e.group],e.text,e.group==='input'?'off':'info',e.group==='input'?btn('cancel:'+e.order,ico('X'),'tool flat',false,'撤销预约'):'')).join('')||'<div class="blank">暂无待执行动作</div>';
+ if(page===2)list.innerHTML=alarm.map(([t,msg,a,label])=>row('当前',t,msg,'off',a?btn(a,label,'mini flat good'):'' )).join('')||'<div class="blank">无异常信号或手动干预</div>';
+ list.scrollTop=scroll;
+}
+function skippableWait(){
+ return m.q.find(e=>e.group==='gen'||(m.s.stage==='市电自复等待'&&e.group==='mv'));
+}
+function timeAdvancing(){return running&&!$('modal').open&&!document.hidden&&m.log.length>1}
+function syncClockStyle(){document.body.classList.toggle('time-moving',timeAdvancing())}
+function clock(){syncClockStyle();chargeClock();const n=m.q[0];$('clock').textContent=time(m.t);$('next').disabled=!n;
+ const wait=skippableWait();$('pending').hidden=!!wait;$('gridWait').hidden=!wait;
+ if(wait){
+  const gen=wait.group==='gen',left=Math.max(0,wait.t-m.t);
+  $('waitLabel').textContent=gen?wait.text:'市电自复倒计时';
+  $('remaining').textContent=gen?left.toFixed(1)+' s':time(Math.ceil(left)).split('.')[0];return;
+ }
+ if(n){const dt=Math.max(0,n.t-m.t);$('pending').innerHTML=ico('Timer')+`<span class="ell" title="${n.text}">${n.text}</span><time>${dt.toFixed(1)} s</time>`}
+ else $('pending').textContent=m.s.early?'待现场判定':m.block&&!m.s.empty?'自动闭锁':'无待执行动作';
+}
+function afterEvent(){
+ lastFrame=performance.now();paint();
+}
+function paint(fresh=false,target=''){
+ switchAudio.sync(fresh);
+ const s=m.s,a=m.atsState();renderAts(a);draw();clock();showPane(fresh,target);records(fresh);
+ $('play').innerHTML=ico(running?'Pause':'Play')+(running?'暂停':'继续');$('play').title=running?'暂停仿真时钟':'继续仿真时钟';
+ $('mode').innerHTML=point(!m.block&&!s.empty&&!!m.bus(0)&&!!m.bus(1))+(s.empty?'空载闭锁试验':s.stage||(!m.bus(0)&&!m.bus(1)?'两段失压':!m.bus(0)||!m.bus(1)?section[+!!m.bus(0)]+'失压':m.mode()));
+ $('initial').innerHTML=ico('Settings2')+'初始方式';
+ const lvMark=v=>`<i class="${v?'bad':'good'}">${v?'合':'分'}</i>`;
+ const atsLabel=s.empty?'试验':a.attention||a.charging?a.state:m.f.main?'备用接管':m.f.backup?'主用运行':m.f.hold?'自投手复':'自投自复';
+ $('status').innerHTML=`<button id="atsJump" class="flat" data-a="diagnosis" title="备自投逻辑诊断：${a.hint}">${ico('Activity')}中压备自投<b class="${a.attention?'warn':'good'}">${atsLabel}</b>诊断</button><i class="sep"></i><span>柴发<b>${s.gen}</b></span><i class="sep"></i><span>带电馈线<b>${m.loaded(0)+m.loaded(1)} / 14</b></span><i class="sep"></i><span class="lv">低压 1# ${lvMark(s.lv[0])}　母联 ${lvMark(s.lvTie)}　2# ${lvMark(s.lv[1])}</span>`;
+ $('profile').textContent=(m.test?'测试口径':'项目方案口径')+' · 市电自复 '+m.delay/60+' min';
+ $('activity').textContent=!running?'手动暂停':m.block?m.block:s.stage||m.q[0]?.text||'自动运行';
+ $('zoom').innerHTML=ico(expanded?'Minimize2':'Maximize2');$('zoom').title=expanded?'恢复操作面板':'展开单线图';$('zoom').setAttribute('aria-label',$('zoom').title);
+}
+function notice(msg){clearTimeout(noticeId);$('notice').textContent=msg;$('notice').hidden=false;noticeId=setTimeout(()=>$('notice').hidden=true,2900)}
+function zoom(v){expanded=v;document.body.classList.toggle('vizOnly',v)}
+function goto(t,target='',forceTop=false){scrolls[tab]=$('pane').scrollTop;tab=t;zoom(false);if(forceTop)scrolls[t]=0;showPane(true,target);draw();$('zoom').innerHTML=ico('Maximize2');$('zoom').title='展开单线图';if(window.innerWidth<=1030&&target)$('aside').scrollIntoView?.({block:'start'})}
+function setModal(kind){let help=kind==='help',cfg=m.cfg;
+ const setup=`<label>初始接线<select id="preset">${choice('O','空载试验 · 全分闸无压',initial)}${Object.keys(presets).filter(n=>n!=='O').map(n=>choice(n,names[n],initial)).join('')}</select></label>
+  <label>动作时序<input id="timing" value="电气逻辑测试内容" readonly></label>
+ <label>市电自复延时<select id="restore">${choice(600,'10 min · 冷冻水系统',cfg.restore)}${choice(180,'3 min · 其他系统',cfg.restore)}</select></label>
+ <label>启机至并机 (s)<input id="sync" required min="1" max="300" type="number" step="1" value="${cfg.sync}"></label>
+  <p class="hint">失压 5 s 分进线，1 s 分馈线，再 2 s 合母联。双失电 5 s 发启机信号。</p><p class="statebar issue">重新初始化将清空本次故障、预约及动作记录。</p>`;
+ $('modal').classList.toggle('logicHelp',help);
+ $('modal').innerHTML=`<div class="modalbar row spread"><h2>${help?'中压逻辑':kind==='reset'?'重置仿真':'初始接线与时序'}</h2>${btn('close',ico('X'),'tool flat',false,'关闭')}</div><div class="fields">${help?$('helpContent').innerHTML:setup}</div><div class="modalend row">${help?btn('close','关闭','main'):btn('close','取消')+btn('apply','重新初始化','main')}</div>`;
+ $('modal').showModal();syncClockStyle();
+}
+function reset(){if(!$('sync').reportValidity())return;
+ initial=$('preset').value;m=new Station({restore:+$('restore').value,sync:+$('sync').value},initial,initial==='O');
+ $('modal').close();$('notice').hidden=true;zoom(false);page=0;tab=m.s.empty?1:0;selected='A2';running=true;delayed=false;scrolls=[0,0,0];lastFrame=performance.now();paint(true);
+}
+function saveLog(){const text=['10 kV 电源投切仿真 · 离线动作记录',`${$('profile').textContent} · 并机耗时 ${m.cfg.sync} s`,...m.log.map(e=>`${time(e.t)}\t${e.type}\t${e.msg}`),m.summary()].join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));let link=document.createElement('a');link.download='10kV投切记录_'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+// 预约保存确定的设备和目标状态，不随页面选中项切换。相同时间的外部输入先于自动动作。
+function commit(title,job){const dt=delayed?Number($('seconds').value):0;
+ if(delayed&&(!dt||!$('seconds').reportValidity()))return notice('延时需在 0.1 至 86400 秒之间');
+ switchAudio.prepare();
+ const before=m.log.length;m.s.hot=[];m.schedule(dt,title,job);if(!dt)m.advance(0);
+ if(delayed){notice(`已预约 ${time(m.t+dt)} · ${title}`);delayed=false}
+ else {const deny=m.log.slice(before).find(e=>e.type==='闭锁');if(deny)notice(deny.msg)}
+ $('log').scrollTop=0;afterEvent();
+}
+function act(a){const [op,x,y]=a.split(':'),k=selected,b=m.b[k],S=m.s,F=m.f,yes=!!Number(y),i=+x;
+ switch(op){
+  case 'sound':return switchAudio.toggle();
+  case 'play':running=!running;lastFrame=performance.now();paint();return;
+  case 'skipWait':{
+   const wait=skippableWait();if(!wait)return;
+   // 按原队列执行较早的输入。若等待事件被撤销或替换，立即结束快进。
+   while(m.q.includes(wait))m.next();
+   $('log').scrollTop=0;afterEvent();return;
+  }
+  case 'tick':case 'next':running=false;if(op==='next')m.next();else m.advance(1);paint();return;
+  case 'reset':case 'settings':case 'help':return setModal(op);
+  case 'apply':return reset();case 'close':$('modal').close();return;
+  case 'export':return saveLog();case 'zoom':zoom(!expanded);paint();return;
+  case 'now':case 'later':delayed=op==='later';showPane();return;
+  case 'tab':{const fromAts=$('atsDock').open;$('atsDock').open=false;goto(i,'',fromAts);return}case 'page':page=i;records(true);return;
+  case 'pick':case 'isolate':selected=x;goto(1,op==='isolate'?'cart':'',true);return;
+  case 'pt':goto(2,'ptPanel');return;case 'eg':goto(0,'genPanel');return;
+  case 'source':goto(0,city.includes(x)?'cityPanel':'genPanel');return;
+  case 'cancel':m.cancelInput(i);afterEvent();return;
+  case 'power':{const list=x==='both'?city:[x];return commit((x==='both'?'双路市电':src(x))+(yes?'复电':'无压且无流'),()=>m.power(list,yes))}
+  case 'sig':{let v=!S.feed[x][y];return commit(src(x)+' · '+({v:v?'有压':'无压',zero:v?'无流':'有流',contact:v?'接点有效':'接点缺失'})[y],()=>m.signal(x,y,v))}
+  case 'op':return commit(code(x)+(yes?'手合':'手分'),()=>m.manual(x,yes));
+  case 'local':return commit(code(k)+(i?'就地':'远方'),()=>m.setDevice(k,'local',!!i));
+  case 'rack':return commit(code(i?isoOf[k]:k)+(yes?'试验位':'工作位'),()=>m.rack(k,!!i,!yes));
+  case 'dev':{const v=!m.b[x][y];return commit(code(x)+' '+deviceFlags[y]+(v?'':'解除'),()=>m.setDevice(x,y,v))}
+  case 'flag':{const v=!F[x];return commit(faults[x]+(v?'':'解除'),()=>m.flag(x,v))}
+  case 'pairfail':{const mv=x==='mv',v=!(mv?m.mvFail:m.gFail);return commit((mv?'中压':'柴发')+'主备'+(v?'故障':'恢复'),()=>{m.flag(mv?'main':'gm',v);m.flag(mv?'backup':'gb',v)})}
+  case 'ats':return commit(['自投自复','自投手复','退出自动'][i],()=>{F.out=i===2;if(!F.out)F.hold=i===1;m.note('模式',['自投自复','自投手复','中压备自投退出'][i]);if(F.hold&&S.stage==='市电自复等待')m.abort('手复模式取消自动返回');m.reconcile()});
+  case 'diagnosis':$('atsDock').open=true;$('atsChecks').open=true;$('atsPanel').scrollTop=0;$('atsDock').querySelector('summary').focus({preventScroll:true});return;
+  case 'rearm':return commit('备自投重新投入',()=>m.rearm());
+  case 'bank':return commit(section[i]+'馈线'+(yes?'全合':'全分'),()=>{for(const t of feeders[i])m.manual(t,yes)});
+  case 'gen':return commit('一键启机',()=>m.startGen(true));
+  case 'outputs':return commit((x==='both'?'双路':(i+1)+'EG11')+(yes?'输出合闸':'输出分闸'),()=>m.output(x==='both'?sides:[i],true,yes));
+  case 'terminal':return commit('末端负载切换',()=>m.terminal());
+  case 'lvreset':return commit('低压复归',()=>m.lowReset());
+  case 'unlock':return commit('闭锁复归',()=>m.clearLock());
+ }
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#atsDock'))$('atsDock').open=false;const el=e.target.closest('[data-a]');if(el&&!el.disabled)act(el.dataset.a)});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('modal').open){
+  if($('atsDock').open){$('atsDock').open=false;$('atsDock').querySelector('summary').focus()}
+  else if(expanded)act('zoom');
+  return;
+ }
+ const hit=e.target.closest?.('g.hit');if(hit&&['Enter',' '].includes(e.key)){e.preventDefault();act(hit.dataset.a)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='device')act('pick:'+e.target.value)});
+function clockVisibilityChanged(){lastFrame=performance.now();syncClockStyle()}
+$('modal').addEventListener('close',clockVisibilityChanged);
+document.addEventListener('visibilitychange',clockVisibilityChanged);
+function frame(){let now=performance.now(),dt=Math.min(.25,(now-lastFrame)/1000);lastFrame=now;
+ if(!timeAdvancing())return;
+ let inc=dt*Number($('speed').value),due=m.q[0]?.t??Infinity;
+ if(due<=m.t+inc+.0005){m.advance(Math.max(0,due-m.t));afterEvent()}else{m.advance(inc);clock()}
+}
+paint(true);setInterval(frame,40);
+</script>
+</body>
+</html>
